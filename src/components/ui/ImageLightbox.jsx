@@ -12,6 +12,22 @@ export default function ImageLightbox({ images, initialIndex = 0, altPrefix = 'I
   const panRef = useRef({ x: 0, y: 0 });
   const pointersRef = useRef(new Map());
   const gestureRef = useRef(null);
+  const historyEntryRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const closeViewer = useCallback(() => {
+    const historyEntryId = historyEntryRef.current;
+    if (historyEntryId && window.history.state?.__olcImageLightboxId === historyEntryId) {
+      window.history.back();
+      return;
+    }
+
+    onCloseRef.current();
+  }, []);
 
   const applyView = useCallback((nextZoom, nextPan) => {
     const boundedZoom = Math.min(4, Math.max(1, nextZoom));
@@ -42,7 +58,7 @@ export default function ImageLightbox({ images, initialIndex = 0, altPrefix = 'I
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') closeViewer();
       if (event.key === 'ArrowLeft' && images.length > 1) changeImage(activeIndex - 1);
       if (event.key === 'ArrowRight' && images.length > 1) changeImage(activeIndex + 1);
     };
@@ -53,7 +69,34 @@ export default function ImageLightbox({ images, initialIndex = 0, altPrefix = 'I
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [activeIndex, changeImage, images.length, onClose]);
+  }, [activeIndex, changeImage, closeViewer, images.length]);
+
+  useEffect(() => {
+    if (!historyEntryRef.current) {
+      const historyEntryId = `image-lightbox-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const currentState = window.history.state;
+      const preservedState = currentState && typeof currentState === 'object' ? currentState : {};
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+      window.history.pushState(
+        { ...preservedState, __olcImageLightboxId: historyEntryId },
+        '',
+        currentUrl,
+      );
+      historyEntryRef.current = historyEntryId;
+    }
+
+    const historyEntryId = historyEntryRef.current;
+    const handlePopState = () => {
+      if (window.history.state?.__olcImageLightboxId !== historyEntryId) {
+        historyEntryRef.current = null;
+        onCloseRef.current();
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const adjustZoom = (amount) => {
     applyView(zoomRef.current + amount, panRef.current);
@@ -156,7 +199,7 @@ export default function ImageLightbox({ images, initialIndex = 0, altPrefix = 'I
       aria-label={`${altPrefix} viewer`}
       onClick={(event) => {
         event.stopPropagation();
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) closeViewer();
       }}
     >
       <div className="image-lightbox-toolbar">
@@ -171,7 +214,7 @@ export default function ImageLightbox({ images, initialIndex = 0, altPrefix = 'I
           <button type="button" aria-label="Zoom in" title="Zoom in" className="image-lightbox-button" onClick={() => adjustZoom(0.25)} disabled={zoom >= 4}>
             <Plus size={18} />
           </button>
-          <button type="button" aria-label="Close image viewer" title="Close" className="image-lightbox-button" onClick={onClose}>
+          <button type="button" aria-label="Close image viewer" title="Close" className="image-lightbox-button" onClick={closeViewer}>
             <X size={20} />
           </button>
         </div>
