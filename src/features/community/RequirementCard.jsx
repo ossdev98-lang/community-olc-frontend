@@ -5,7 +5,7 @@ import { MapPin, Package, MessageSquare, Bookmark, BookmarkCheck, Share2, CheckC
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import ImageLightbox from '../../components/ui/ImageLightbox.jsx';
-import { formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
+import { formatConditionLabel, formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
 import { CATEGORY_COLORS } from '../../constants/index.js';
 import { bookmarkService } from '../../services/index.js';
 import { uploadService } from '../../services/index.js';
@@ -172,7 +172,7 @@ export default function RequirementCard({ requirement: req, compact = false, tra
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: compact ? 10 : 14 }}>
           <Badge style={{ background: catColor.bg, color: catColor.text }}>{req.category?.name || req.category?.label || req.category}</Badge>
           <Badge variant="default"><Package size={10} style={{ marginRight: 2 }} /> Qty: {req.quantity}</Badge>
-          <Badge variant="default">{req.condition}</Badge>
+          <Badge variant="default">{formatConditionLabel(req.condition)}</Badge>
           {req.expectedPrice && !compact && <Badge variant="primary">{req.expectedPrice}</Badge>}
         </div>
 

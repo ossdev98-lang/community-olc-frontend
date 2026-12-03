@@ -8,7 +8,7 @@ import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import ImageLightbox from '../../components/ui/ImageLightbox.jsx';
-import { formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
+import { formatConditionLabel, formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
 import { CATEGORY_COLORS } from '../../constants/index.js';
 import { toast } from 'sonner';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
@@ -146,7 +146,7 @@ export default function RequirementDetailPage() {
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
               <Badge style={{ background: catColor.bg, color: catColor.text, fontSize: 12 }}>{req.category?.name || req.category?.label || req.category}</Badge>
-              <Badge variant="default">{req.condition}</Badge>
+              <Badge variant="default">{formatConditionLabel(req.condition)}</Badge>
               {req.model_number && <Badge variant="default">Model: {req.model_number}</Badge>}
             </div>
 
@@ -183,7 +183,7 @@ export default function RequirementDetailPage() {
               {[
                 ['Product Name', req.product_name],
                 ['Quantity Required', `${req.quantity} units`],
-                ['Condition', req.condition],
+                ['Condition', formatConditionLabel(req.condition)],
                 ['Location', req.location],
                 req.expected_price && ['Expected Price', req.expected_price],
                 ['Post Duration', `${req.duration_hours} hours`],

@@ -48,6 +48,10 @@ export const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
 };
 
+export const formatConditionLabel = (condition) => (
+  String(condition ?? '').trim().toUpperCase() === 'ANY' ? 'New/Refurb/Used' : condition
+);
+
 export const truncate = (str, n) => str && str.length > n ? str.slice(0, n) + '...' : str;
 
 export const generateAvatarColor = (name) => {
