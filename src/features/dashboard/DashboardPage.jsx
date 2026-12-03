@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, MessageSquare, Bell, Clock, Plus, ArrowRight, TrendingUp, Users } from 'lucide-react';
+import { FileText, MessageSquare, Bell, Clock, Plus, ArrowRight, Users } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore.js';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
-import { requirementService, inquiryService, shopService, notificationService } from '../../services/index.js';
+import { requirementService, inquiryService, shopService } from '../../services/index.js';
 import Card from '../../components/ui/Card.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
@@ -83,6 +83,25 @@ export default function DashboardPage() {
     { icon: Bell, label: 'Unread Messages', value: conversations.reduce((a, c) => a + (c.unreadCount || 0), 0), color: '#7C3AED', bg: '#EDE9FE' },
     { icon: Clock, label: 'Expiring Soon', value: myReqs.filter(r => new Date(r.expires_at || r.expiresAt) - Date.now() < 21600000).length, color: '#D97706', bg: '#FEF3C7' },
   ];
+  const communityActivity = [
+    ...requirements.map((req) => ({
+      id: `requirement-${req.id}`,
+      text: `${req.shop?.shop_name || req.shopName || 'A shop'} posted "${req.title}"`,
+      timestamp: req.published_at || req.publishedAt || req.created_at || req.createdAt,
+      color: '#176FA9',
+    })),
+    ...shops
+      .filter((shop) => shop.approval_status === 'APPROVED')
+      .map((shop) => ({
+        id: `shop-${shop.id}`,
+        text: `${shop.shop_name} joined the community`,
+        timestamp: shop.created_at || shop.createdAt,
+        color: '#7C3AED',
+      })),
+  ]
+    .filter((activity) => activity.timestamp && !Number.isNaN(new Date(activity.timestamp).getTime()))
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+    .slice(0, 5);
 
   return (
     <div style={{ maxWidth: 1100 }}>
@@ -198,20 +217,17 @@ export default function DashboardPage() {
           <Card>
             <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Community Activity</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {[
-                { text: 'SpareHub India posted a new requirement', time: '5m ago', color: '#176FA9' },
-                { text: 'Digital Hub Solutions responded to 3 requirements', time: '12m ago', color: '#21AFA9' },
-                { text: 'PC World Hyderabad joined the community', time: '1h ago', color: '#7C3AED' },
-                { text: '8 new requirements posted today', time: '2h ago', color: '#D97706' },
-              ].map((a, i) => (
-                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: a.color, marginTop: 5, flexShrink: 0 }} />
+              {communityActivity.length > 0 ? communityActivity.map((activity) => (
+                <div key={activity.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: activity.color, marginTop: 5, flexShrink: 0 }} />
                   <div>
-                    <p style={{ margin: 0, fontSize: 12, color: '#152536', lineHeight: 1.5 }}>{a.text}</p>
-                    <p style={{ margin: 0, fontSize: 11, color: '#A0AEC0' }}>{a.time}</p>
+                    <p style={{ margin: 0, fontSize: 12, color: '#152536', lineHeight: 1.5 }}>{activity.text}</p>
+                    <p style={{ margin: 0, fontSize: 11, color: '#A0AEC0' }}>{formatTimeAgo(activity.timestamp)}</p>
                   </div>
                 </div>
-              ))}
+              )) : (
+                <p style={{ margin: 0, fontSize: 12, color: '#A0AEC0' }}>No recent community activity yet.</p>
+              )}
             </div>
           </Card>
 
