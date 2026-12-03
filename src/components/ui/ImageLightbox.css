@@ -1,0 +1,132 @@
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+  background: #05080d;
+  color: #fff;
+}
+
+.image-lightbox-toolbar {
+  width: min(100%, 1100px);
+  min-height: 52px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.image-lightbox-count {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.image-lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.image-lightbox-zoom-level {
+  min-width: 48px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.image-lightbox-button,
+.image-lightbox-navigation {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+}
+
+.image-lightbox-button {
+  width: 42px;
+  height: 42px;
+}
+
+.image-lightbox-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.image-lightbox-stage {
+  position: relative;
+  width: min(100%, 1100px);
+  min-height: 0;
+  flex: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.image-lightbox-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  will-change: transform;
+}
+
+.image-lightbox-navigation {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 44px;
+  height: 52px;
+  transform: translateY(-50%);
+  background: rgba(10, 18, 30, 0.55);
+}
+
+.image-lightbox-navigation.is-previous {
+  left: 12px;
+}
+
+.image-lightbox-navigation.is-next {
+  right: 12px;
+}
+
+@media (max-width: 600px) {
+  .image-lightbox {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .image-lightbox-toolbar {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 12px;
+  }
+
+  .image-lightbox-stage {
+    width: 100%;
+  }
+
+  .image-lightbox-navigation {
+    width: 38px;
+    height: 46px;
+    border-radius: 10px;
+  }
+
+  .image-lightbox-navigation.is-previous {
+    left: 8px;
+  }
+
+  .image-lightbox-navigation.is-next {
+    right: 8px;
+  }
+}

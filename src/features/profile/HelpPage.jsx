@@ -53,8 +53,8 @@ export default function HelpPage() {
       <div className="contact-cards-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 28 }}>
         {[
           { icon: MessageCircle, label: 'Live Chat', desc: 'Chat with support', color: '#176FA9', bg: '#EAF3F9' },
-          { icon: Mail, label: 'Email Support', desc: 'support@ozonelap.in', color: '#21AFA9', bg: '#E7F8F5' },
-          { icon: Phone, label: 'Phone Support', desc: '+91 98765 43210', color: '#7C3AED', bg: '#EDE9FE' },
+          { icon: Mail, label: 'Email Support', desc: 'ozonelapcareindia@gmail.com', color: '#21AFA9', bg: '#E7F8F5' },
+          { icon: Phone, label: 'Phone Support', desc: '+91 89628 72285', color: '#7C3AED', bg: '#EDE9FE' },
         ].map(item => (
           <Card key={item.label} className="help-contact-card" hover style={{ textAlign: 'center', padding: 20 }}>
             <div style={{ width: 44, height: 44, borderRadius: 12, background: item.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>

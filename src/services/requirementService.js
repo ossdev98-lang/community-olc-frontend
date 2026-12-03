@@ -28,7 +28,7 @@ export const requirementService = {
     });
     return res.data;
   },
-  update: async (id, data, images = []) => {
+  update: async (id, data, images = [], removedImageIds = []) => {
     const formData = new FormData();
     if (data.title) formData.append('title', data.title);
     if (data.category) formData.append('category', data.category);
@@ -42,6 +42,7 @@ export const requirementService = {
     if (data.location) formData.append('location', data.location);
     if (data.duration) formData.append('duration', String(data.duration));
     images.forEach((img) => formData.append('images', img));
+    removedImageIds.forEach((imageId) => formData.append('removedImageIds', String(imageId)));
     const res = await api.put(`/requirements/${id}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });

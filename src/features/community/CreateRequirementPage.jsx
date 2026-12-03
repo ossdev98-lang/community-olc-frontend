@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Upload, X, CheckCircle, ArrowLeft, Eye, ChevronDown, MapPin, Package, Clock } from 'lucide-react';
 import { requirementService, uploadService } from '../../services/index.js';
 import { CATEGORIES, CONDITIONS, DURATIONS, CATEGORY_COLORS } from '../../constants/index.js';
@@ -24,6 +23,7 @@ export default function CreateRequirementPage({ editMode = false }) {
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
+  const [removedImageIds, setRemovedImageIds] = useState([]);
   const [form, setForm] = useState({
     title: '', category: '', productName: '', modelNumber: '',
     description: '', quantity: 1, condition: 'New',
@@ -59,6 +59,7 @@ export default function CreateRequirementPage({ editMode = false }) {
           duration: req.duration_hours || req.duration || 24,
         });
         setExistingImages(Array.isArray(req.images) ? req.images : []);
+        setRemovedImageIds([]);
       } catch (err) {
         toast.error(err.response?.data?.message || 'Failed to load requirement');
         navigate('/requirements');
@@ -114,13 +115,19 @@ export default function CreateRequirementPage({ editMode = false }) {
     input.value = '';
   };
 
+  const removeExistingImage = (image) => {
+    if (!image.id) return;
+    setExistingImages(current => current.filter(existing => existing.id !== image.id));
+    setRemovedImageIds(current => current.includes(image.id) ? current : [...current, image.id]);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
     try {
       const res = editMode
-        ? await requirementService.update(id, form, images)
+        ? await requirementService.update(id, form, images, removedImageIds)
         : await requirementService.create(form, images);
       const responseData = res.data?.data ?? res.data;
       const req = responseData.requirement ?? responseData;
@@ -340,9 +347,18 @@ export default function CreateRequirementPage({ editMode = false }) {
           </div>
           {existingImages.length > 0 && (
             <div className="requirement-existing-images" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-              {existingImages.map(image => (
-                <div key={image.id || image.image_path} style={{ width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0' }}>
+              {existingImages.map((image, index) => (
+                <div key={image.id || image.image_path} style={{ position: 'relative', width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0' }}>
                   <img src={imageUrl(image)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="Current requirement" />
+                  <button
+                    type="button"
+                    aria-label={`Remove existing image ${index + 1}`}
+                    title="Remove image"
+                    onClick={() => removeExistingImage(image)}
+                    style={{ position: 'absolute', top: 2, right: 2, background: '#DC2626', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 10 }}
+                  >
+                    <X size={10} />
+                  </button>
                 </div>
               ))}
             </div>
