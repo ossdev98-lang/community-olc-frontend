@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MapPin, Package, MessageSquare, Bookmark, BookmarkCheck, Share2, MoreVertical, CheckCircle, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MapPin, Package, MessageSquare, Bookmark, BookmarkCheck, Share2, CheckCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
+import ImageLightbox from '../../components/ui/ImageLightbox.jsx';
 import { formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
 import { CATEGORY_COLORS } from '../../constants/index.js';
 import { bookmarkService } from '../../services/index.js';
@@ -20,6 +21,7 @@ export default function RequirementCard({ requirement: req, compact = false, tra
   const requirementImages = Array.isArray(req.images) ? req.images : [];
   const imageTrackRef = useRef(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const imageSrc = (image) => {
     const path = typeof image === 'string' ? image : image?.image_path || image?.url || image?.path;
     if (!path) return '';
@@ -27,6 +29,9 @@ export default function RequirementCard({ requirement: req, compact = false, tra
       ? path
       : uploadService.serve('requirements', path.replace(/\\/g, '/').split('/').pop());
   };
+  const lightboxImages = requirementImages
+    .map((image, index) => ({ src: imageSrc(image), index }))
+    .filter((image) => image.src);
   const showImage = (index) => {
     const nextIndex = Math.max(0, Math.min(index, requirementImages.length - 1));
     setActiveImageIndex(nextIndex);
@@ -118,12 +123,22 @@ export default function RequirementCard({ requirement: req, compact = false, tra
           >
             {requirementImages.map((image, index) => (
               <div className="requirement-card-image-slide" key={image.id || image.image_path || image.url || index}>
-                <img
-                  src={imageSrc(image)}
-                  alt={`${req.title} product ${index + 1}`}
-                  loading="lazy"
-                  onError={(event) => { event.currentTarget.parentElement.hidden = true; }}
-                />
+                <button
+                  type="button"
+                  aria-label={`Open product image ${index + 1} full size`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (imageSrc(image)) setLightboxIndex(index);
+                  }}
+                  style={{ width: '100%', height: '100%', padding: 0, border: 0, background: 'transparent', cursor: 'zoom-in' }}
+                >
+                  <img
+                    src={imageSrc(image)}
+                    alt={`${req.title} product ${index + 1}`}
+                    loading="lazy"
+                    onError={(event) => { event.currentTarget.parentElement.hidden = true; }}
+                  />
+                </button>
               </div>
             ))}
           </div>
@@ -138,6 +153,15 @@ export default function RequirementCard({ requirement: req, compact = false, tra
             </>
           )}
         </div>
+      )}
+
+      {lightboxIndex !== null && lightboxImages.length > 0 && (
+        <ImageLightbox
+          images={lightboxImages.map((image) => image.src)}
+          initialIndex={lightboxImages.findIndex((image) => image.index === lightboxIndex)}
+          altPrefix={`${req.title} product`}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
 
       {/* Content */}

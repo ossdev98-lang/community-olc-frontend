@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, MapPin, Package, Clock, MessageSquare, Bookmark, BookmarkCheck, CheckCircle, Edit, XCircle, RefreshCw, AlertCircle } from 'lucide-react';
-import { requirementService, bookmarkService, inquiryService, shopService } from '../../services/index.js';
+import { ArrowLeft, MapPin, MessageSquare, Bookmark, BookmarkCheck, CheckCircle, Edit, XCircle, RefreshCw, AlertCircle } from 'lucide-react';
+import { requirementService, bookmarkService, inquiryService, uploadService } from '../../services/index.js';
 import { useAuthStore } from '../../store/authStore.js';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
+import ImageLightbox from '../../components/ui/ImageLightbox.jsx';
 import { formatTimeAgo, formatTimeRemaining, getUrgencyStyles } from '../../utils/index.js';
 import { CATEGORY_COLORS } from '../../constants/index.js';
 import { toast } from 'sonner';
@@ -20,6 +20,7 @@ export default function RequirementDetailPage() {
   const [req, setReq] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
   const [inquiries, setInquiries] = useState([]);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,6 +61,15 @@ export default function RequirementDetailPage() {
   const urg = getUrgencyStyles(urgency);
   const catColor = CATEGORY_COLORS[req.category] || CATEGORY_COLORS['Other'];
   const isExpired = urgency === 'expired' || req.status !== 'ACTIVE';
+  const imageSources = (Array.isArray(req.images) ? req.images : [])
+    .map((image) => {
+      const path = typeof image === 'string' ? image : image?.image_path || image?.url || image?.path;
+      if (!path) return '';
+      return /^https?:\/\//i.test(path)
+        ? path
+        : uploadService.serve('requirements', path.replace(/\\/g, '/').split('/').pop());
+    })
+    .filter(Boolean);
 
   const handleSave = async () => {
     try {
@@ -139,6 +149,35 @@ export default function RequirementDetailPage() {
               <Badge variant="default">{req.condition}</Badge>
               {req.model_number && <Badge variant="default">Model: {req.model_number}</Badge>}
             </div>
+
+            {imageSources.length > 0 && (
+              <div style={{ marginBottom: 20 }}>
+                <h3 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700, color: '#152536' }}>
+                  Product images ({imageSources.length})
+                </h3>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {imageSources.map((src, index) => (
+                    <button
+                      type="button"
+                      key={`${src}-${index}`}
+                      aria-label={`Open product image ${index + 1} full size`}
+                      onClick={() => setLightboxIndex(index)}
+                      style={{
+                        width: 88,
+                        height: 88,
+                        padding: 4,
+                        border: '1px solid #E5EAF0',
+                        borderRadius: 10,
+                        background: '#F9FAFB',
+                        cursor: 'zoom-in',
+                      }}
+                    >
+                      <img src={src} alt={`${req.title} product ${index + 1}`} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="requirement-detail-specs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               {[
@@ -229,6 +268,15 @@ export default function RequirementDetailPage() {
           </Card>
         </div>
       </div>
+
+      {lightboxIndex !== null && imageSources.length > 0 && (
+        <ImageLightbox
+          images={imageSources}
+          initialIndex={lightboxIndex}
+          altPrefix={`${req.title} product`}
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 }

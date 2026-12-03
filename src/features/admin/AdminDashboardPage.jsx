@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Store, Users, FileText, MessageSquare, TrendingUp, Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Store, FileText, MessageSquare, Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { adminService } from '../../services/index.js';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
@@ -9,26 +9,7 @@ import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { formatTimeAgo } from '../../utils/index.js';
 
-const registrationData = [
-  { month: 'Jan', shops: 12 }, { month: 'Feb', shops: 19 }, { month: 'Mar', shops: 15 },
-  { month: 'Apr', shops: 28 }, { month: 'May', shops: 22 }, { month: 'Jun', shops: 35 },
-  { month: 'Jul', shops: 41 },
-];
-
-const requirementData = [
-  { day: 'Mon', posted: 18, expired: 12 }, { day: 'Tue', posted: 24, expired: 18 },
-  { day: 'Wed', posted: 31, expired: 22 }, { day: 'Thu', posted: 27, expired: 19 },
-  { day: 'Fri', posted: 38, expired: 28 }, { day: 'Sat', posted: 22, expired: 15 },
-  { day: 'Sun', posted: 14, expired: 10 },
-];
-
-const categoryData = [
-  { name: 'Laptop Parts', value: 32, color: '#176FA9' },
-  { name: 'RAM & SSD', value: 24, color: '#21AFA9' },
-  { name: 'Displays', value: 18, color: '#7C3AED' },
-  { name: 'Processors', value: 14, color: '#D97706' },
-  { name: 'Others', value: 12, color: '#E5EAF0' },
-];
+const categoryColors = ['#176FA9', '#21AFA9', '#7C3AED', '#D97706', '#DC2626', '#64748B'];
 
 function StatCard({ icon: Icon, label, value, sub, color, bg, trend }) {
   return (
@@ -54,35 +35,55 @@ function StatCard({ icon: Icon, label, value, sub, color, bg, trend }) {
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState({
     totalShops: 0, approvedShops: 0, pendingApprovals: 0, activeRequirements: 0,
-    expiredRequirements: 0, totalInquiries: 0, suspendedShops: 0,
+    expiredRequirements: 0, totalInquiries: 0, suspendedShops: 0, verifiedShops: 0,
   });
   const [pendingShops, setPendingShops] = useState([]);
   const [recentShops, setRecentShops] = useState([]);
+  const [shopRegistrations, setShopRegistrations] = useState([]);
+  const [weeklyRequirements, setWeeklyRequirements] = useState([]);
+  const [categoryData, setCategoryData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [dRes, sRes] = await Promise.all([
-          adminService.dashboard(),
-          adminService.listShops(),
-        ]);
+        const dRes = await adminService.dashboard();
         const dData = dRes.data?.data ?? dRes.data;
+        if (!dData?.stats) throw new Error('Admin dashboard response is missing stats');
+        const dashboardStats = dData.stats ?? {};
+        if (dashboardStats.verifiedShops > dashboardStats.totalShops) {
+          throw new Error('Admin dashboard returned inconsistent shop totals');
+        }
         setStats({
-          totalShops: dData.totalShops ?? 0,
-          approvedShops: dData.approvedShops ?? 0,
-          pendingApprovals: dData.pendingApprovals ?? 0,
-          activeRequirements: dData.activeRequirements ?? 0,
-          expiredRequirements: dData.expiredRequirements ?? 0,
-          totalInquiries: dData.totalInquiries ?? 0,
-          suspendedShops: dData.suspendedShops ?? 0,
+          totalShops: dashboardStats.totalShops ?? 0,
+          approvedShops: dashboardStats.approvedShops ?? 0,
+          pendingApprovals: dashboardStats.pendingApprovals ?? 0,
+          activeRequirements: dashboardStats.activeRequirements ?? 0,
+          expiredRequirements: dashboardStats.expiredRequirements ?? 0,
+          totalInquiries: dashboardStats.totalInquiries ?? 0,
+          suspendedShops: dashboardStats.suspendedShops ?? 0,
+          verifiedShops: dashboardStats.verifiedShops ?? 0,
         });
-        const sData = sRes.data?.data ?? sRes.data;
-        const shops = sData.shops ?? [];
-        setPendingShops(shops.filter(s => s.approval_status === 'PENDING'));
-        setRecentShops(shops.slice(-4).reverse());
+        setPendingShops(dData.pendingShops ?? []);
+        setRecentShops((dData.recentShops ?? []).slice(0, 4));
+        setShopRegistrations((dData.shopRegistrations ?? []).map(({ period, count }) => ({
+          month: new Date(`${period}-01T00:00:00Z`).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }),
+          shops: count,
+        })));
+        setWeeklyRequirements((dData.weeklyRequirements ?? []).map(({ period, posted, expired }) => ({
+          day: new Date(`${period}T00:00:00Z`).toLocaleString('en-US', { weekday: 'short', timeZone: 'UTC' }),
+          posted,
+          expired,
+        })));
+        setCategoryData((dData.categoryDistribution ?? []).map((category, index) => ({
+          ...category,
+          value: category.count,
+          color: categoryColors[index % categoryColors.length],
+        })));
       } catch (err) {
         console.error('Admin dashboard load failed', err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -90,15 +91,29 @@ export default function AdminDashboardPage() {
   }, []);
 
   if (loading) return <LoadingState label="Loading admin dashboard…" variant="dashboard" />;
+  if (loadError) {
+    return (
+      <div role="alert" style={{ maxWidth: 700, padding: 24, background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 16, color: '#991B1B' }}>
+        <h1 style={{ margin: '0 0 8px', fontSize: 20 }}>Dashboard data unavailable</h1>
+        <p style={{ margin: '0 0 16px', fontSize: 14 }}>
+          The dashboard API returned invalid data or could not be reached. Check the browser Network tab and confirm that the frontend and backend deployments are current.
+        </p>
+        <button type="button" onClick={() => window.location.reload()} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#991B1B', color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   const statCards = [
-    { icon: Store, label: 'Total Shops', value: stats.totalShops, sub: `${stats.approvedShops} approved`, color: '#176FA9', bg: '#EAF3F9', trend: '+3 this week' },
+    { icon: Store, label: 'Total Shops', value: stats.totalShops, sub: `${stats.approvedShops} approved`, color: '#176FA9', bg: '#EAF3F9' },
     { icon: Clock, label: 'Pending Approvals', value: stats.pendingApprovals, sub: 'Awaiting review', color: '#D97706', bg: '#FEF3C7' },
-    { icon: FileText, label: 'Active Requirements', value: stats.activeRequirements, sub: `${stats.expiredRequirements} expired`, color: '#21AFA9', bg: '#E7F8F5', trend: '+8 today' },
-    { icon: MessageSquare, label: 'Total Inquiries', value: stats.totalInquiries, sub: 'Private conversations', color: '#7C3AED', bg: '#EDE9FE', trend: '+12 today' },
+    { icon: FileText, label: 'Active Requirements', value: stats.activeRequirements, sub: `${stats.expiredRequirements} expired`, color: '#21AFA9', bg: '#E7F8F5' },
+    { icon: MessageSquare, label: 'Total Inquiries', value: stats.totalInquiries, sub: 'Private conversations', color: '#7C3AED', bg: '#EDE9FE' },
     { icon: AlertTriangle, label: 'Suspended Shops', value: stats.suspendedShops, sub: 'Under review', color: '#DC2626', bg: '#FEF2F2' },
-    { icon: ShieldCheck, label: 'Verified Shops', value: recentShops.filter(s => s.is_verified).length + 4, sub: 'Verified businesses', color: '#16A34A', bg: '#DCFCE7' },
+    { icon: ShieldCheck, label: 'Verified Shops', value: stats.verifiedShops, sub: 'Verified businesses', color: '#16A34A', bg: '#DCFCE7' },
   ];
+  const totalCategorizedRequirements = categoryData.reduce((total, category) => total + category.count, 0);
 
   return (
     <div style={{ maxWidth: 1200 }}>
@@ -115,7 +130,7 @@ export default function AdminDashboardPage() {
         <Card>
           <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Shop Registrations</h3>
           <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={registrationData}>
+            <AreaChart data={shopRegistrations}>
               <defs>
                 <linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#176FA9" stopOpacity={0.2} />
@@ -134,7 +149,7 @@ export default function AdminDashboardPage() {
         <Card>
           <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Weekly Requirements</h3>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={requirementData} barSize={12}>
+            <BarChart data={weeklyRequirements} barSize={12}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F4F7FA" />
               <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#A0AEC0' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: '#A0AEC0' }} axisLine={false} tickLine={false} />
@@ -164,16 +179,21 @@ export default function AdminDashboardPage() {
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: c.color }} />
                   <span style={{ fontSize: 11, color: '#718096' }}>{c.name}</span>
                 </div>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#152536' }}>{c.value}%</span>
+                <span style={{ fontSize: 11, fontWeight: 600, color: '#152536' }}>
+                  {c.count} ({Math.round((c.count / totalCategorizedRequirements) * 100)}%)
+                </span>
               </div>
             ))}
+            {categoryData.length === 0 && (
+              <p style={{ fontSize: 12, color: '#A0AEC0', textAlign: 'center' }}>No requirements yet</p>
+            )}
           </div>
         </Card>
 
         <Card>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Pending Approvals</h3>
-            <Badge variant="warning">{pendingShops.length}</Badge>
+            <Badge variant="warning">{stats.pendingApprovals}</Badge>
           </div>
           {pendingShops.length === 0 ? (
             <p style={{ fontSize: 13, color: '#A0AEC0', textAlign: 'center', padding: '20px 0' }}>All caught up!</p>

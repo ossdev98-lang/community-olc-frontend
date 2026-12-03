@@ -11,14 +11,22 @@ import { formatTimeAgo } from '../../utils/index.js';
 import { useIsMobile } from '../../hooks/useIsMobile.js';
 import { toast } from 'sonner';
 
-function QuotationCard({ q }) {
+function QuotationCard({ q: rawQuotation }) {
+  const rawPrice = rawQuotation.pricePerUnit ?? rawQuotation.price ?? rawQuotation.price_per_unit;
+  const q = {
+    ...rawQuotation,
+    productName: rawQuotation.productName ?? rawQuotation.product_name,
+    modelNumber: rawQuotation.modelNumber ?? rawQuotation.model_number,
+    quantityAvailable: rawQuotation.quantityAvailable ?? rawQuotation.available_quantity ?? rawQuotation.availableQuantity,
+    pricePerUnit: rawPrice == null || rawPrice === '' ? null : Number(rawPrice),
+  };
   return (
     <div style={{ background: 'linear-gradient(135deg,#EAF3F9,#E7F8F5)', borderRadius: 12, padding: 14, border: '1px solid #BFD9EC', maxWidth: 300 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
         <Package size={14} color="#176FA9" />
         <span style={{ fontSize: 12, fontWeight: 700, color: '#176FA9' }}>Product Quotation</span>
       </div>
-      {[['Product', q.productName], ['Model', q.modelNumber], ['Qty Available', `${q.quantityAvailable} units`], ['Price/Unit', `₹${q.pricePerUnit?.toLocaleString('en-IN')}`], ['Condition', q.condition], ['Warranty', q.warranty]].map(([k, v]) => (
+      {[['Product', q.productName], ['Model', q.modelNumber], ['Qty Available', q.quantityAvailable == null ? '' : `${q.quantityAvailable} units`], ['Price/Unit', q.pricePerUnit == null ? '' : `₹${q.pricePerUnit.toLocaleString('en-IN')}`], ['Condition', q.condition], ['Warranty', q.warranty]].filter(([, value]) => value !== '' && value != null).map(([k, v]) => (
         <div key={k} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
           <span style={{ fontSize: 11, color: '#718096' }}>{k}</span>
           <span style={{ fontSize: 11, fontWeight: 600, color: '#152536' }}>{v}</span>
@@ -86,10 +94,11 @@ function useParticipantDetails(user, shopId) {
 }
 
 function MessageBubble({ msg, isOwn, userName }) {
+  const isQuotation = String(msg.message_type || msg.messageType || '').toUpperCase() === 'QUOTATION';
   return (
     <div style={{ display: 'flex', justifyContent: isOwn ? 'flex-end' : 'flex-start', marginBottom: 10 }}>
       <div style={{ maxWidth: '78%' }}>
-        {msg.message_type === 'quotation' ? <QuotationCard q={msg.quotation ?? {}} /> : (
+        {isQuotation ? <QuotationCard q={msg.quotation ?? {}} /> : (
           <div style={{ padding: '10px 14px', borderRadius: isOwn ? '16px 16px 4px 16px' : '16px 16px 16px 4px', background: isOwn ? 'linear-gradient(135deg,#176FA9,#21AFA9)' : '#F4F7FA', color: isOwn ? '#fff' : '#152536', fontSize: 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
             {msg.message_text}
             {!isOwn && <span style={{ display: 'block', fontSize: 10, color: '#A0AEC0', marginTop: 4 }}>{userName}</span>}
@@ -131,7 +140,6 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
   const [showQForm, setShowQForm] = useState(false);
   const [quotation, setQuotation] = useState({ productName: '', modelNumber: '', quantityAvailable: '', pricePerUnit: '', condition: 'New', warranty: '', message: '' });
   const messagesEndRef = useRef(null);
-  const messagesContainerRef = useRef(null);
   const typingTimeoutRef = useRef(null);
   const sendingMessageRef = useRef(false);
   const sharingContactRef = useRef(false);
@@ -140,6 +148,7 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
   const otherShop = useParticipantDetails(otherUser, conv?.requirement?.shop_id);
   const [isExpired, setIsExpired] = useState(false);
   const [sendingMessage, setSendingMessage] = useState(false);
+  const [sendingQuotation, setSendingQuotation] = useState(false);
   const [sharingContact, setSharingContact] = useState(false);
   const [contactShares, setContactShares] = useState([]);
 
@@ -147,7 +156,27 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
     try {
       const res = await inquiryService.get(convId);
       const data = res.data?.data ?? res.data;
-      const c = data.conversation ?? data;
+      const rawConversation = data.conversation ?? data;
+      const messages = [...(rawConversation.messages || [])].sort((a, b) =>
+        new Date(a.created_at || a.createdAt || 0).getTime() - new Date(b.created_at || b.createdAt || 0).getTime()
+      );
+      const quotations = [...(rawConversation.quotations || [])].sort((a, b) =>
+        new Date(a.created_at || a.createdAt || 0).getTime() - new Date(b.created_at || b.createdAt || 0).getTime()
+      );
+      const quoteQueues = new Map();
+      quotations.forEach(item => {
+        const key = String(item.sender_user_id ?? item.senderUserId);
+        quoteQueues.set(key, [...(quoteQueues.get(key) || []), item]);
+      });
+      const c = {
+        ...rawConversation,
+        messages: messages.map(item => {
+          if (String(item.message_type || item.messageType).toUpperCase() !== 'QUOTATION' || item.quotation) return item;
+          const key = String(item.sender_user_id ?? item.senderUserId);
+          const queue = quoteQueues.get(key) || [];
+          return { ...item, quotation: queue.shift() || null };
+        }),
+      };
       setConv(c);
       const other = c.owner_user_id == userId ? c.interestedUser : c.owner;
       setOtherUser(other);
@@ -194,9 +223,11 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
     };
   }, [convId, userId]);
   useEffect(() => {
-    const messagesContainer = messagesContainerRef.current;
-    if (messagesContainer) messagesContainer.scrollTop = messagesContainer.scrollHeight;
-  }, [conv?.messages?.length]);
+    const frame = window.requestAnimationFrame(() => {
+      messagesEndRef.current?.scrollIntoView({ block: 'end', behavior: 'auto' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [conv]);
 
   const req = conv?.requirement;
   const senderName = otherShop.ownerName;
@@ -238,13 +269,21 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
   };
 
   const sendQuotation = async () => {
-    if (!conv) return;
+    if (!conv || sendingQuotation) return;
+    const productName = quotation.productName.trim();
+    const availableQuantity = Number(quotation.quantityAvailable);
+    const price = Number(quotation.pricePerUnit);
+    if (!productName || !Number.isInteger(availableQuantity) || availableQuantity < 1 || !Number.isFinite(price) || price <= 0) {
+      toast.error('Enter product name, available quantity, and a valid price to send the quotation.');
+      return;
+    }
+    setSendingQuotation(true);
     try {
       await inquiryService.quotations.send(convId, {
-        productName: quotation.productName,
+        productName,
         modelNumber: quotation.modelNumber,
-        quantityAvailable: parseInt(quotation.quantityAvailable) || 0,
-        pricePerUnit: parseFloat(quotation.pricePerUnit) || 0,
+        availableQuantity,
+        price,
         condition: quotation.condition,
         warranty: quotation.warranty,
         message: quotation.message,
@@ -255,6 +294,8 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
       toast.success('Quotation sent!');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to send quotation');
+    } finally {
+      setSendingQuotation(false);
     }
   };
 
@@ -286,7 +327,7 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
         </div>
       )}
 
-      <div ref={messagesContainerRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', padding: '16px' }} className="chat-messages no-scrollbar">
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', padding: '16px' }} className="chat-messages no-scrollbar">
         {conv.messages.map(msg => <MessageBubble key={msg.id} msg={msg} isOwn={msg.sender_user_id == userId} userName={senderName} />)}
         {contactShares.map(share => {
           const ownShare = share.shared_by_user_id == userId;
@@ -313,11 +354,11 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
               {[['productName', 'Product Name'], ['modelNumber', 'Model No.'], ['quantityAvailable', 'Qty Available'], ['pricePerUnit', 'Price/Unit (₹)'], ['warranty', 'Warranty']].map(([k, l]) => (
-                <input key={k} placeholder={l} value={quotation[k]} onChange={e => setQuotation(p => ({ ...p, [k]: e.target.value }))} className="input-field" style={{ fontSize: 12, padding: '8px 10px' }} />
+                <input key={k} type={['quantityAvailable', 'pricePerUnit'].includes(k) ? 'number' : 'text'} min={k === 'pricePerUnit' ? '0.01' : k === 'quantityAvailable' ? '1' : undefined} step={k === 'pricePerUnit' ? '0.01' : undefined} placeholder={l} value={quotation[k]} onChange={e => setQuotation(p => ({ ...p, [k]: e.target.value }))} className="input-field" style={{ fontSize: 12, padding: '8px 10px' }} />
               ))}
             </div>
             <textarea placeholder="Additional message..." value={quotation.message} onChange={e => setQuotation(p => ({ ...p, message: e.target.value }))} className="input-field" rows={2} style={{ fontSize: 12, marginBottom: 8, resize: 'none' }} />
-            <button onClick={sendQuotation} style={{ width: '100%', padding: '10px', borderRadius: 10, fontSize: 13, fontWeight: 600, background: 'linear-gradient(135deg,#176FA9,#21AFA9)', color: '#fff', border: 'none', cursor: 'pointer' }}>Send Quotation</button>
+            <button type="button" onClick={sendQuotation} disabled={sendingQuotation} style={{ width: '100%', padding: '10px', borderRadius: 10, fontSize: 13, fontWeight: 600, background: sendingQuotation ? '#A0AEC0' : 'linear-gradient(135deg,#176FA9,#21AFA9)', color: '#fff', border: 'none', cursor: sendingQuotation ? 'wait' : 'pointer' }}>{sendingQuotation ? 'Sending...' : 'Send Quotation'}</button>
           </motion.div>
         )}
       </AnimatePresence>
