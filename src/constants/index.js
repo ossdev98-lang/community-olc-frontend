@@ -45,6 +45,8 @@ export const SPECIALIZATIONS = [
   'Networking',
 ];
 
+// Color codes for each category
+
 export const CATEGORY_COLORS = {
   'Laptop Parts': { bg: '#EAF3F9', text: '#176FA9' },
   'Desktop Parts': { bg: '#EDE9FE', text: '#7C3AED' },
