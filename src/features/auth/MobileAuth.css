@@ -720,33 +720,34 @@
 
 @media (max-width: 600px) and (max-height: 700px) {
   .login-page.login-shell .mobile-auth-hero {
-    min-height: 232px;
-    grid-template-rows: auto minmax(112px, 1fr) auto;
+    min-height: 214px;
+    grid-template-rows: auto minmax(104px, 1fr) auto;
   }
 
   .login-page.login-shell .mobile-auth-hero .login-mobile-mascot {
-    height: 132px !important;
+    height: 118px !important;
   }
 
   .login-page.login-shell .mobile-auth-benefits {
-    padding-top: 5px;
+    margin-top: 3px;
+    padding-top: 4px;
   }
 
   .login-page.login-shell .mobile-auth-benefit-icon {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .login-page.login-shell .login-card {
-    padding: 14px 14px 12px !important;
+    padding: 12px 13px 10px !important;
   }
 
   .login-page.login-shell .login-subtitle {
-    margin-bottom: 9px !important;
+    margin-bottom: 7px !important;
   }
 
   .login-page.login-shell .login-form {
-    gap: 8px;
+    gap: 7px;
   }
 
   .login-page.login-shell .login-input-group .input-field {
@@ -754,10 +755,14 @@
   }
 
   .login-page.login-shell .login-submit-button {
-    min-height: 43px;
+    min-height: 42px;
+  }
+
+  .login-page.login-shell .login-mobile-divider {
+    margin: 6px 0;
   }
 
   .login-page.login-shell .login-mobile-register {
-    min-height: 41px;
+    min-height: 40px;
   }
 }
