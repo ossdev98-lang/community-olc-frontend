@@ -639,3 +639,125 @@
     padding-bottom: 14px !important;
   }
 }
+
+@media (max-width: 600px) {
+  .login-page.login-shell {
+    padding: 6px;
+  }
+
+  .login-page.login-shell .login-panel {
+    min-height: calc(100dvh - 12px);
+    gap: 4px;
+    padding: 9px !important;
+  }
+
+  .login-page.login-shell .mobile-auth-hero {
+    min-height: 276px;
+    grid-template-rows: auto minmax(132px, 1fr) auto;
+    padding: 2px 1px 6px;
+  }
+
+  .login-page.login-shell .mobile-auth-hero .login-mobile-mascot {
+    height: 158px !important;
+  }
+
+  .login-page.login-shell .mobile-auth-benefits {
+    margin-top: 4px;
+    padding-top: 7px;
+  }
+
+  .login-page.login-shell .mobile-auth-benefit-icon {
+    width: 33px;
+    height: 33px;
+    border-radius: 11px;
+  }
+
+  .login-page.login-shell .mobile-auth-benefit {
+    gap: 4px;
+    font-size: 8px;
+  }
+
+  .login-page.login-shell .login-card {
+    padding: 17px 15px 14px !important;
+  }
+
+  .login-page.login-shell .login-title {
+    font-size: 21px;
+  }
+
+  .login-page.login-shell .login-subtitle {
+    margin-bottom: 12px !important;
+  }
+
+  .login-page.login-shell .login-form {
+    gap: 10px;
+  }
+
+  .login-page.login-shell .login-input-group .input-field {
+    min-height: 44px;
+  }
+
+  .login-page.login-shell .login-options {
+    min-height: 24px;
+  }
+
+  .login-page.login-shell .login-submit-button {
+    min-height: 45px;
+  }
+
+  .login-page.login-shell .login-mobile-divider {
+    margin: 8px 0 7px;
+  }
+
+  .login-page.login-shell .login-mobile-divider b {
+    min-height: 24px;
+  }
+
+  .login-page.login-shell .login-mobile-register {
+    min-height: 43px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 700px) {
+  .login-page.login-shell .mobile-auth-hero {
+    min-height: 232px;
+    grid-template-rows: auto minmax(112px, 1fr) auto;
+  }
+
+  .login-page.login-shell .mobile-auth-hero .login-mobile-mascot {
+    height: 132px !important;
+  }
+
+  .login-page.login-shell .mobile-auth-benefits {
+    padding-top: 5px;
+  }
+
+  .login-page.login-shell .mobile-auth-benefit-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .login-page.login-shell .login-card {
+    padding: 14px 14px 12px !important;
+  }
+
+  .login-page.login-shell .login-subtitle {
+    margin-bottom: 9px !important;
+  }
+
+  .login-page.login-shell .login-form {
+    gap: 8px;
+  }
+
+  .login-page.login-shell .login-input-group .input-field {
+    min-height: 42px;
+  }
+
+  .login-page.login-shell .login-submit-button {
+    min-height: 43px;
+  }
+
+  .login-page.login-shell .login-mobile-register {
+    min-height: 41px;
+  }
+}
