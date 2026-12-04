@@ -1,8 +1,8 @@
 import Button from './Button.jsx';
 
-export default function EmptyState({ icon, title, description, action, actionLabel }) {
+export default function EmptyState({ icon, title, description, action, actionLabel, className = '' }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px', textAlign: 'center' }}>
+    <div className={className} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 24px', textAlign: 'center' }}>
       {icon && (
         <div style={{ width: 72, height: 72, borderRadius: '50%', background: 'linear-gradient(135deg, #EAF3F9, #E7F8F5)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, color: '#176FA9' }}>
           {icon}

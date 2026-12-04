@@ -1,10 +1,10 @@
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
 import AdminSidebar from './AdminSidebar.jsx';
 import Header from './Header.jsx';
-import MobileHeader from './MobileHeader.jsx';
 import { useIsMobile } from '../../hooks/useIsMobile.js';
-import { LayoutDashboard, Store, Users, FileText, Tag, Flag, Settings } from 'lucide-react';
+import { LayoutDashboard, Store, Users, FileText, Settings } from 'lucide-react';
+import './AdminDesktopTheme.css';
 
 const ADMIN_TABS = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/admin' },
@@ -13,6 +13,16 @@ const ADMIN_TABS = [
   { label: 'Posts', icon: FileText, to: '/admin/posts' },
   { label: 'More', icon: Settings, to: '/admin/settings' },
 ];
+
+const ADMIN_PAGE_META = {
+  '/admin': { title: 'Overview', subtitle: 'Platform performance and activity' },
+  '/admin/approvals': { title: 'Shop approvals', subtitle: 'Review and decide on new applications' },
+  '/admin/members': { title: 'Members', subtitle: 'Manage approved and suspended businesses' },
+  '/admin/posts': { title: 'Post moderation', subtitle: 'Review active and expired requirements' },
+  '/admin/categories': { title: 'Categories', subtitle: 'Manage requirement categories' },
+  '/admin/reports': { title: 'Reports', subtitle: 'Review community reports' },
+  '/admin/settings': { title: 'Platform settings', subtitle: 'Configure platform preferences' },
+};
 
 function AdminBottomNav() {
   return (
@@ -46,6 +56,7 @@ function AdminBottomNav() {
 
 export default function AdminLayout() {
   const isMobile = useIsMobile(1024);
+  const { pathname } = useLocation();
 
   if (isMobile) {
     return (
@@ -62,12 +73,14 @@ export default function AdminLayout() {
     );
   }
 
+  const page = ADMIN_PAGE_META[pathname] || ADMIN_PAGE_META['/admin'];
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#F4F7FA' }}>
+    <div className="admin-layout-shell" style={{ display: 'flex', minHeight: '100vh', background: '#F4F7FA' }}>
       <AdminSidebar />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <Header />
-        <main style={{ flex: 1, padding: 24, minWidth: 0, overflowX: 'hidden' }}>
+      <div className="admin-layout-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        <Header variant="admin" title={page.title} subtitle={page.subtitle} />
+        <main className="admin-main-content" style={{ flex: 1, padding: 24, minWidth: 0, overflowX: 'hidden' }}>
           <Outlet />
         </main>
       </div>

@@ -30,15 +30,15 @@ export default function AdminReportsPage() {
   };
 
   return (
-    <div style={{ maxWidth: 900 }}>
-      <div style={{ marginBottom: 24 }}>
+    <div className="admin-page admin-reports-page" style={{ maxWidth: 900 }}>
+      <div className="admin-page-heading" style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Reports Management</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>{reports.filter(r => r.status === 'pending').length} pending reports</p>
       </div>
 
-      <div style={{ display: 'flex', gap: 4, marginBottom: 20, background: '#F4F7FA', borderRadius: 12, padding: 4 }}>
+      <div className="admin-filter-tabs" style={{ display: 'flex', gap: 4, marginBottom: 20, background: '#F4F7FA', borderRadius: 12, padding: 4 }}>
         {['all', 'pending', 'resolved', 'dismissed'].map(f => (
-          <button key={f} onClick={() => setFilter(f)} style={{
+          <button key={f} onClick={() => setFilter(f)} className={`admin-filter-tab${filter === f ? ' is-active' : ''}`} style={{
             flex: 1, padding: '8px 12px', borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: 'none',
             background: filter === f ? '#fff' : 'transparent', color: filter === f ? '#176FA9' : '#718096',
             boxShadow: filter === f ? '0 1px 4px rgba(21,37,54,0.08)' : 'none', textTransform: 'capitalize',
@@ -47,11 +47,11 @@ export default function AdminReportsPage() {
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState icon={<Flag size={32} />} title="No reports" description="No reports match the selected filter." />
+        <EmptyState className="admin-empty-state" icon={<Flag size={32} />} title="No reports" description="No reports match the selected filter." />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {filtered.map(report => (
-            <div key={report.id} style={{ background: '#fff', borderRadius: 14, border: '1px solid #E5EAF0', padding: '16px 20px' }}>
+            <div key={report.id} className="admin-report-card" style={{ background: '#fff', borderRadius: 14, border: '1px solid #E5EAF0', padding: '16px 20px' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 10 }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>

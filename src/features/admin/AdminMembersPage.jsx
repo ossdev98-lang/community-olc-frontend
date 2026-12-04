@@ -68,19 +68,19 @@ export default function AdminMembersPage() {
   if (loading) return <LoadingState label="Loading members…" variant="table" />;
 
   return (
-    <div style={{ maxWidth: 1000 }}>
-      <div style={{ marginBottom: 24 }}>
+    <div className="admin-page admin-members-page" style={{ maxWidth: 1000 }}>
+      <div className="admin-page-heading" style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Member Management</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>{shops.length} members</p>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
+      <div className="admin-toolbar admin-members-toolbar" style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
           <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#A0AEC0' }} />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search members..." className="input-field" style={{ paddingLeft: 38 }} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search members..." className="input-field admin-search-field" style={{ paddingLeft: 38 }} />
         </div>
         {['all', 'verified', 'unverified', 'suspended'].map(f => (
-          <button key={f} onClick={() => setFilter(f)} style={{
+          <button key={f} onClick={() => setFilter(f)} className={`admin-filter-button${filter === f ? ' is-active' : ''}`} style={{
             padding: '10px 16px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: 'pointer',
             background: filter === f ? 'linear-gradient(135deg, #176FA9, #21AFA9)' : '#fff',
             color: filter === f ? '#fff' : '#718096',
@@ -90,8 +90,8 @@ export default function AdminMembersPage() {
         ))}
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5EAF0', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+      <div className="admin-table-shell" style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5EAF0', overflow: 'hidden' }}>
+        <table className="admin-members-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: '#F9FAFB', borderBottom: '1px solid #E5EAF0' }}>
               {['Shop', 'Owner', 'Location', 'Specializations', 'Status', 'Joined', 'Actions'].map(h => (
@@ -159,7 +159,7 @@ export default function AdminMembersPage() {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#A0AEC0', fontSize: 14 }}>No members found</div>
+          <div className="admin-inline-empty" style={{ padding: '40px', textAlign: 'center', color: '#A0AEC0', fontSize: 14 }}>No members found</div>
         )}
       </div>
     </div>

@@ -1,0 +1,332 @@
+.register-desktop-main {
+  display: contents;
+}
+
+.register-desktop-brand {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .register-page {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(530px, min(46vw, 700px));
+    grid-template-rows: minmax(100vh, auto);
+    align-content: stretch;
+    align-items: stretch !important;
+    column-gap: clamp(24px, 3vw, 48px);
+    min-height: 100vh !important;
+    padding: 0 !important;
+    background: #f6f8fb !important;
+  }
+
+  .register-desktop-brand {
+    position: relative;
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 100vh;
+    padding: clamp(34px, 4vw, 68px);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 86% 16%, rgba(32, 175, 169, 0.22), transparent 34%),
+      radial-gradient(ellipse at 4% 94%, rgba(23, 111, 169, 0.28), transparent 40%),
+      linear-gradient(145deg, #0b1726 0%, #102d43 56%, #124859 100%);
+  }
+
+  .register-desktop-brand::before,
+  .register-desktop-brand::after {
+    position: absolute;
+    border: 1px solid rgba(219, 250, 248, 0.08);
+    border-radius: 50%;
+    content: '';
+    pointer-events: none;
+  }
+
+  .register-desktop-brand::before {
+    top: -190px;
+    right: -200px;
+    width: 500px;
+    height: 500px;
+  }
+
+  .register-desktop-brand::after {
+    bottom: -240px;
+    left: -180px;
+    width: 470px;
+    height: 470px;
+  }
+
+  .register-desktop-brand-content {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 620px);
+    margin: 0 auto;
+  }
+
+  .register-desktop-main {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    padding: 28px clamp(18px, 2vw, 32px);
+  }
+
+  .register-desktop-brand-content > .olc-brand-logo {
+    display: block;
+    width: auto;
+    max-width: min(100%, 240px);
+    height: 48px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .register-desktop-intro {
+    margin-top: clamp(30px, 4.5vh, 48px);
+  }
+
+  .register-desktop-eyebrow {
+    margin: 0 0 12px;
+    color: #75dcd2;
+    font: 800 10px/1.3 Inter, sans-serif;
+    letter-spacing: 0.16em;
+  }
+
+  .register-desktop-intro h1 {
+    margin: 0 0 14px;
+    color: #fff;
+    font: 800 clamp(36px, 3vw, 48px)/1.08 Manrope, sans-serif;
+    letter-spacing: -0.045em;
+  }
+
+  .register-desktop-intro h1 span {
+    color: #73ded4;
+  }
+
+  .register-desktop-description {
+    max-width: 510px;
+    margin: 0;
+    color: rgba(235, 245, 250, 0.74);
+    font: 400 14px/1.7 Inter, sans-serif;
+  }
+
+  .register-desktop-benefits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: clamp(22px, 3vh, 30px);
+  }
+
+  .register-desktop-benefit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 64px;
+    padding: 10px 11px;
+    border: 1px solid rgba(221, 245, 248, 0.11);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.055);
+  }
+
+  .register-desktop-benefit-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border: 1px solid rgba(110, 222, 214, 0.2);
+    border-radius: 10px;
+    background: rgba(24, 164, 164, 0.16);
+    color: #7de2d6;
+  }
+
+  .register-desktop-benefit-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .register-desktop-benefit-copy strong {
+    color: rgba(250, 252, 253, 0.94);
+    font: 700 11px/1.3 Inter, sans-serif;
+  }
+
+  .register-desktop-benefit-copy > span {
+    color: rgba(222, 237, 243, 0.66);
+    font: 400 10px/1.35 Inter, sans-serif;
+  }
+
+  .register-desktop-onboarding {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: clamp(20px, 3vh, 28px);
+    padding: 14px 15px;
+    border: 1px solid rgba(228, 246, 249, 0.12);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.065);
+  }
+
+  .register-desktop-onboarding-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    border-radius: 9px;
+    background: rgba(32, 175, 169, 0.16);
+    color: #75dcd2;
+  }
+
+  .register-desktop-onboarding > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .register-desktop-onboarding strong {
+    color: #f4fbfc;
+    font: 700 11px/1.3 Inter, sans-serif;
+  }
+
+  .register-desktop-onboarding > span:last-child > span {
+    color: rgba(222, 237, 243, 0.68);
+    font: 400 10px/1.45 Inter, sans-serif;
+  }
+
+  .register-desktop-main > .register-mobile-hero,
+  .register-desktop-main > .register-desktop-logo {
+    display: none !important;
+  }
+
+  .register-desktop-main > .register-steps {
+    justify-self: center;
+    width: min(100%, 620px) !important;
+    margin: 0 0 12px !important;
+    padding: 12px 8px !important;
+    border: 1px solid #e6edf3;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 5px 16px rgba(17, 43, 66, 0.055) !important;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1420px) {
+    .register-desktop-main .register-steps > div > div > span {
+      display: none !important;
+    }
+  }
+
+  .register-page .register-steps > div > div > div:first-child {
+    width: 31px !important;
+    height: 31px !important;
+  }
+
+  .register-page .register-steps > div > div > span {
+    color: #61758b !important;
+    font-size: 11px !important;
+  }
+
+  .register-desktop-main > .register-card {
+    justify-self: center;
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+    padding: 34px 36px !important;
+    border: 1px solid #e4ebf1 !important;
+    border-radius: 22px !important;
+    background: #fff !important;
+    box-shadow: 0 18px 48px rgba(17, 43, 66, 0.085), 0 2px 8px rgba(17, 43, 66, 0.035) !important;
+  }
+
+  .register-page .register-step-title {
+    margin-bottom: 5px !important;
+    color: #14283b !important;
+    font: 800 24px/1.2 Manrope, sans-serif !important;
+    letter-spacing: -0.035em;
+  }
+
+  .register-page .register-step-count {
+    margin-bottom: 22px !important;
+    color: #718096 !important;
+    font: 400 12px/1.5 Inter, sans-serif !important;
+  }
+
+  .register-page .register-step-fields {
+    gap: 15px !important;
+  }
+
+  .register-page .register-card label {
+    color: #304357 !important;
+    font: 600 12px/1.4 Inter, sans-serif !important;
+  }
+
+  .register-page .register-card .input-field {
+    min-height: 46px;
+    border: 1px solid #dce5ed;
+    border-radius: 11px !important;
+    background: #fbfcfe;
+    font-size: 13px !important;
+  }
+
+  .register-page .register-card .input-field:focus {
+    border-color: #1687a6;
+    box-shadow: 0 0 0 3px rgba(22, 135, 166, 0.12);
+    background: #fff;
+  }
+
+  .register-page .register-card .register-fields-grid {
+    gap: 14px !important;
+  }
+
+  .register-page .register-card .register-specializations button {
+    min-height: 36px;
+    transition: filter 0.16s ease, transform 0.16s ease;
+  }
+
+  .register-page .register-card .register-specializations button:hover {
+    filter: brightness(0.97);
+    transform: translateY(-1px);
+  }
+
+  .register-page .register-card .register-actions {
+    gap: 10px !important;
+    margin-top: 24px !important;
+  }
+
+  .register-page .register-card .register-actions > button {
+    min-height: 46px;
+    border-radius: 11px !important;
+  }
+
+  .register-page .register-card .register-actions > button:last-child {
+    flex: 1;
+    width: auto !important;
+  }
+
+  .register-desktop-main > .register-login-link {
+    justify-self: center;
+    width: min(100%, 560px);
+    margin: 14px 0 0 !important;
+    color: #718096 !important;
+    font-size: 13px !important;
+    text-align: center;
+  }
+
+  .register-page > .register-login-link a {
+    color: #087ba8 !important;
+    font-weight: 700 !important;
+    text-decoration: none;
+  }
+
+  .register-page > .register-login-link a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

@@ -49,14 +49,14 @@ export default function AdminSettingsPage() {
   );
 
   return (
-    <div style={{ maxWidth: 800 }}>
-      <div style={{ marginBottom: 24 }}>
+    <div className="admin-page admin-settings-page" style={{ maxWidth: 800 }}>
+      <div className="admin-page-heading" style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Platform Settings</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>Configure platform-wide settings</p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <Card>
+      <div className="admin-settings-sections" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <Card className="admin-settings-card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
             <Settings size={18} color="#176FA9" />
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>General Settings</h3>
@@ -79,7 +79,7 @@ export default function AdminSettingsPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card className="admin-settings-card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
             <Clock size={18} color="#176FA9" />
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Post Configuration</h3>
@@ -112,7 +112,7 @@ export default function AdminSettingsPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card className="admin-settings-card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
             <Bell size={18} color="#176FA9" />
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Notification Settings</h3>

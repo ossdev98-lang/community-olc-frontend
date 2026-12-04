@@ -14,6 +14,7 @@ const categoryColors = ['#176FA9', '#21AFA9', '#7C3AED', '#D97706', '#DC2626', '
 function StatCard({ icon: Icon, label, value, sub, color, bg, trend }) {
   return (
     <motion.div
+      className="admin-stat-card"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
@@ -93,7 +94,7 @@ export default function AdminDashboardPage() {
   if (loading) return <LoadingState label="Loading admin dashboard…" variant="dashboard" />;
   if (loadError) {
     return (
-      <div role="alert" style={{ maxWidth: 700, padding: 24, background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 16, color: '#991B1B' }}>
+      <div className="admin-error-state" role="alert" style={{ maxWidth: 700, padding: 24, background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 16, color: '#991B1B' }}>
         <h1 style={{ margin: '0 0 8px', fontSize: 20 }}>Dashboard data unavailable</h1>
         <p style={{ margin: '0 0 16px', fontSize: 14 }}>
           The dashboard API returned invalid data or could not be reached. Check the browser Network tab and confirm that the frontend and backend deployments are current.
@@ -116,8 +117,8 @@ export default function AdminDashboardPage() {
   const totalCategorizedRequirements = categoryData.reduce((total, category) => total + category.count, 0);
 
   return (
-    <div style={{ maxWidth: 1200 }}>
-      <div style={{ marginBottom: 24 }}>
+    <div className="admin-page admin-dashboard-page" style={{ maxWidth: 1200 }}>
+      <div className="admin-page-heading" style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Admin Dashboard</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>Platform overview and management</p>
       </div>
@@ -127,7 +128,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="admin-charts-grid">
-        <Card>
+        <Card className="admin-panel-card admin-chart-card">
           <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Shop Registrations</h3>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={shopRegistrations}>
@@ -146,7 +147,7 @@ export default function AdminDashboardPage() {
           </ResponsiveContainer>
         </Card>
 
-        <Card>
+        <Card className="admin-panel-card admin-chart-card">
           <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Weekly Requirements</h3>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={weeklyRequirements} barSize={12}>
@@ -162,7 +163,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="admin-bottom-grid">
-        <Card>
+        <Card className="admin-panel-card admin-distribution-card">
           <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Category Distribution</h3>
           <ResponsiveContainer width="100%" height={160}>
             <PieChart>
@@ -190,7 +191,7 @@ export default function AdminDashboardPage() {
           </div>
         </Card>
 
-        <Card>
+        <Card className="admin-panel-card admin-activity-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Pending Approvals</h3>
             <Badge variant="warning">{stats.pendingApprovals}</Badge>
@@ -213,7 +214,7 @@ export default function AdminDashboardPage() {
           )}
         </Card>
 
-        <Card>
+        <Card className="admin-panel-card admin-activity-card">
           <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Recent Members</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {recentShops.map(shop => (

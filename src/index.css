@@ -683,7 +683,6 @@ button { touch-action: manipulation; }
   .login-options { gap: 8px; }
   .login-options label, .login-options a { font-size: 11px !important; }
   .login-form > button { min-height: 42px; padding: 10px 14px !important; font-size: 13px !important; }
-  .login-demo-note { margin-top: 12px !important; padding: 10px 11px !important; border-radius: 9px !important; font-size: 10px !important; line-height: 1.5; }
   .login-card > p:last-child { margin-top: 14px !important; font-size: 12px !important; }
 }
 
@@ -811,7 +810,7 @@ button { touch-action: manipulation; }
   .login-mobile-divider { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; color: #7989A2; font: 600 10px Inter, sans-serif; }
   .login-mobile-divider span { flex: 1; height: 1px; background: #E0E8F1; }
   .login-mobile-register { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; border: 1.5px solid #1382C2; border-radius: 12px; color: #0875B9; font: 700 12px Inter, sans-serif; text-decoration: none; }
-  .login-demo-note, .login-card > p:last-child { display: none; }
+  .login-card > p:last-child { display: none; }
 }
 @media (max-width: 600px) and (max-height: 720px) {
   .login-mobile-hero { height: 235px; }

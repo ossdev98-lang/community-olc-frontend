@@ -40,8 +40,8 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div style={{ maxWidth: 800 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+    <div className="admin-page admin-categories-page" style={{ maxWidth: 800 }}>
+      <div className="admin-page-heading admin-page-heading-with-action" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Categories</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>Manage requirement categories</p>
@@ -49,9 +49,9 @@ export default function AdminCategoriesPage() {
         <Button onClick={openAdd} icon={<Plus size={15} />}>Add Category</Button>
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5EAF0', overflow: 'hidden' }}>
+      <div className="admin-category-list" style={{ background: '#fff', borderRadius: 16, border: '1px solid #E5EAF0', overflow: 'hidden' }}>
         {cats.map((cat, i) => (
-          <div key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < cats.length - 1 ? '1px solid #F4F7FA' : 'none' }}>
+          <div key={cat.id} className="admin-category-row" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 20px', borderBottom: i < cats.length - 1 ? '1px solid #F4F7FA' : 'none' }}>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: cat.enabled ? '#EAF3F9' : '#F4F7FA', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <span style={{ fontSize: 16 }}>📦</span>
             </div>
@@ -60,14 +60,14 @@ export default function AdminCategoriesPage() {
               <p style={{ margin: 0, fontSize: 12, color: '#A0AEC0' }}>{cat.count} requirements</p>
             </div>
             <Badge variant={cat.enabled ? 'success' : 'default'} size="xs">{cat.enabled ? 'Active' : 'Disabled'}</Badge>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => toggleEnabled(cat.id)} style={{ padding: '6px 10px', borderRadius: 8, background: '#F4F7FA', border: 'none', cursor: 'pointer', display: 'flex', color: '#718096' }}>
+            <div className="admin-category-actions" style={{ display: 'flex', gap: 8 }}>
+              <button onClick={() => toggleEnabled(cat.id)} aria-label={`${cat.enabled ? 'Disable' : 'Enable'} ${cat.label}`} style={{ padding: '6px 10px', borderRadius: 8, background: '#F4F7FA', border: 'none', cursor: 'pointer', display: 'flex', color: '#718096' }}>
                 {cat.enabled ? <ToggleRight size={16} color="#21AFA9" /> : <ToggleLeft size={16} />}
               </button>
-              <button onClick={() => openEdit(cat)} style={{ padding: '6px 10px', borderRadius: 8, background: '#EAF3F9', border: 'none', cursor: 'pointer', display: 'flex', color: '#176FA9' }}>
+              <button onClick={() => openEdit(cat)} aria-label={`Edit ${cat.label}`} style={{ padding: '6px 10px', borderRadius: 8, background: '#EAF3F9', border: 'none', cursor: 'pointer', display: 'flex', color: '#176FA9' }}>
                 <Edit2 size={14} />
               </button>
-              <button onClick={() => handleDelete(cat.id)} style={{ padding: '6px 10px', borderRadius: 8, background: '#FEF2F2', border: 'none', cursor: 'pointer', display: 'flex', color: '#DC2626' }}>
+              <button onClick={() => handleDelete(cat.id)} aria-label={`Delete ${cat.label}`} style={{ padding: '6px 10px', borderRadius: 8, background: '#FEF2F2', border: 'none', cursor: 'pointer', display: 'flex', color: '#DC2626' }}>
                 <Trash2 size={14} />
               </button>
             </div>
@@ -76,6 +76,7 @@ export default function AdminCategoriesPage() {
       </div>
 
       <Modal
+        className="admin-modal"
         open={modal}
         onClose={() => setModal(false)}
         title={editCat ? 'Edit Category' : 'Add Category'}

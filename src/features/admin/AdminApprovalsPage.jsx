@@ -60,21 +60,22 @@ export default function AdminApprovalsPage() {
   if (loading) return <LoadingState label="Loading shop applications…" variant="table" />;
 
   return (
-    <div style={{ maxWidth: 1000 }}>
-      <div style={{ marginBottom: 24 }}>
+    <div className="admin-page admin-approvals-page" style={{ maxWidth: 1000 }}>
+      <div className="admin-page-heading" style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Shop Approvals</h1>
         <p style={{ margin: '4px 0 0', fontSize: 13, color: '#718096' }}>{pending.length} applications awaiting review</p>
       </div>
 
       {pending.length === 0 ? (
-        <EmptyState icon={<CheckCircle size={32} />} title="All caught up!" description="No pending shop applications at the moment." />
+        <EmptyState className="admin-empty-state" icon={<CheckCircle size={32} />} title="All caught up!" description="No pending shop applications at the moment." />
       ) : (
-        <div id="approvals-grid" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 20 }}>
+        <div id="approvals-grid" className={`admin-approvals-grid${selected ? ' has-selection' : ''}`} style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 20 }}>
           <style>{`@media(min-width:900px){#approvals-grid{grid-template-columns:${selected ? '1fr 380px' : '1fr'};}}`}</style>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {pending.map(shop => (
               <motion.div
                 key={shop.id}
+                className="admin-approval-card"
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 style={{
@@ -118,6 +119,7 @@ export default function AdminApprovalsPage() {
           <AnimatePresence>
             {selected && (
               <motion.div
+                className="admin-approval-detail"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 20 }}
@@ -168,7 +170,7 @@ export default function AdminApprovalsPage() {
         </div>
       )}
 
-      <Modal open={!!rejectModal} onClose={() => setRejectModal(null)} title="Reject Application"
+      <Modal className="admin-modal" open={!!rejectModal} onClose={() => setRejectModal(null)} title="Reject Application"
         footer={
           <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <Button variant="ghost" onClick={() => setRejectModal(null)}>Cancel</Button>

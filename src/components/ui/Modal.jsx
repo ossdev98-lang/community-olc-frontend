@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
-export default function Modal({ open, onClose, title, children, size = 'md', footer }) {
+export default function Modal({ open, onClose, title, children, size = 'md', footer, className = '' }) {
   const sizes = { sm: 420, md: 560, lg: 720, xl: 900 };
   const w = sizes[size] || sizes.md;
 
@@ -9,6 +9,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', foo
     <AnimatePresence>
       {open && (
         <motion.div
+          className={`app-modal-overlay ${className}`.trim()}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -20,6 +21,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', foo
           onClick={(e) => e.target === e.currentTarget && onClose?.()}
         >
           <motion.div
+            className="app-modal-panel"
             initial={{ scale: 0.95, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: 10 }}

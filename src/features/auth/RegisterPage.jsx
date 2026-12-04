@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Phone, Mail, Lock, Building, MapPin, FileText, CheckCircle, ArrowRight, ArrowLeft, Upload } from 'lucide-react';
+import { User, Phone, Mail, Lock, Building, MapPin, FileText, CheckCircle, ArrowRight, ArrowLeft, Upload, Users, Zap } from 'lucide-react';
 import OLCLogo from '../../components/ui/Logo.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { BUSINESS_TYPES, SPECIALIZATIONS } from '../../constants/index.js';
 import { authService } from '../../services/index.js';
-import mascot from '../../assets/3d model/Smiling Ozone Community Mascot.png';
+import MobileAuthHero from './MobileAuthHero.jsx';
+import './RegisterDesktop.css';
 
 const STEPS = ['Owner Details', 'Business Details', 'Shop Profile', 'Review & Submit'];
+const registrationBenefits = [
+  { icon: Users, title: 'Connect with peers', text: 'Meet computer and laptop businesses.' },
+  { icon: FileText, title: 'Share requirements', text: 'Post the products your shop needs.' },
+  { icon: Zap, title: 'Find new opportunities', text: 'Discover business leads across the community.' },
+  { icon: CheckCircle, title: 'Build your profile', text: 'Showcase your shop and expertise.' },
+];
 
 const initialForm = {
   ownerName: '', mobile: '', email: '', password: '',
@@ -134,48 +141,71 @@ export default function RegisterPage() {
 
   return (
     <div className="register-page" style={{ minHeight: '100vh', background: '#F4F7FA', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div className="login-mobile-hero register-mobile-hero lg:hidden">
-        <div className="login-mobile-hero-brand"><OLCLogo size={36} showText /></div>
-        <div className="login-mobile-hero-copy">
-          <h1>Join Ozone<br />Lapcare<br /><span>Community</span></h1>
-          <p>Your business network starts here.</p>
-          <div className="login-mobile-accent" />
-        </div>
-        <img className="login-mobile-mascot" src={mascot} alt="Smiling Ozone Community mascot" />
-      </div>
-      <div className="register-desktop-logo" style={{ marginBottom: 24 }}><OLCLogo size={40} showText /></div>
-
-      {/* Step indicator */}
-      <div className="register-steps" style={{ display: 'flex', alignItems: 'center', gap: 0, marginBottom: 28, background: '#fff', borderRadius: 12, padding: '12px 20px', boxShadow: '0 1px 4px rgba(21,37,54,0.06)' }}>
-        {STEPS.map((s, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: i < step ? 'linear-gradient(135deg, #176FA9, #21AFA9)' : i === step ? '#176FA9' : '#E5EAF0',
-                color: i <= step ? '#fff' : '#A0AEC0', fontSize: 12, fontWeight: 700,
-              }}>
-                {i < step ? <CheckCircle size={14} /> : i + 1}
-              </div>
-              <span style={{ fontSize: 12, fontWeight: i === step ? 700 : 500, color: i === step ? '#176FA9' : i < step ? '#21AFA9' : '#A0AEC0', whiteSpace: 'nowrap' }} className="hidden sm:block">
-                {s}
-              </span>
-            </div>
-            {i < STEPS.length - 1 && <div style={{ width: 24, height: 2, background: i < step ? '#21AFA9' : '#E5EAF0', margin: '0 8px' }} />}
+      <aside className="register-desktop-brand">
+        <div className="register-desktop-brand-content">
+          <OLCLogo size={48} showText textColor="#fff" />
+          <div className="register-desktop-intro">
+            <p className="register-desktop-eyebrow">YOUR BUSINESS COMMUNITY</p>
+            <h1>Build your network.<br /><span>Grow together.</span></h1>
+            <p className="register-desktop-description">
+              Create your Ozone Lapcare profile and connect with the people behind computer and laptop businesses.
+            </p>
           </div>
-        ))}
-      </div>
+          <div className="register-desktop-benefits">
+            {registrationBenefits.map(({ icon: Icon, title, text }) => (
+              <div className="register-desktop-benefit" key={title}>
+                <span className="register-desktop-benefit-icon"><Icon size={18} aria-hidden="true" /></span>
+                <span className="register-desktop-benefit-copy">
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="register-desktop-onboarding">
+            <span className="register-desktop-onboarding-icon"><CheckCircle size={18} /></span>
+            <span>
+              <strong>Four guided steps</strong>
+              <span>Owner details, business information, shop profile, then review.</span>
+            </span>
+          </div>
+        </div>
+      </aside>
+      <div className="register-desktop-main">
+        <MobileAuthHero className="register-mobile-hero" description="Join computer shops, service experts, and IT resellers." />
+        <div className="register-desktop-logo" style={{ marginBottom: 24 }}><OLCLogo size={40} showText /></div>
 
-      <motion.div
-        key={step}
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -20 }}
-        className="register-card"
-        style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 520, boxShadow: '0 4px 24px rgba(21,37,54,0.08)', border: '1px solid #E5EAF0' }}
-      >
-        <h2 className="register-step-title" style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>{STEPS[step]}</h2>
-        <p className="register-step-count" style={{ margin: '0 0 24px', fontSize: 13, color: '#718096' }}>Step {step + 1} of {STEPS.length}</p>
+        {/* Step indicator */}
+        <div className="register-steps" style={{ display: 'flex', alignItems: 'center', gap: 0, marginBottom: 28, background: '#fff', borderRadius: 12, padding: '12px 20px', boxShadow: '0 1px 4px rgba(21,37,54,0.06)' }}>
+          {STEPS.map((s, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{
+                  width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: i < step ? 'linear-gradient(135deg, #176FA9, #21AFA9)' : i === step ? '#176FA9' : '#E5EAF0',
+                  color: i <= step ? '#fff' : '#A0AEC0', fontSize: 12, fontWeight: 700,
+                }}>
+                  {i < step ? <CheckCircle size={14} /> : i + 1}
+                </div>
+                <span style={{ fontSize: 12, fontWeight: i === step ? 700 : 500, color: i === step ? '#176FA9' : i < step ? '#21AFA9' : '#A0AEC0', whiteSpace: 'nowrap' }} className="hidden sm:block">
+                  {s}
+                </span>
+              </div>
+              {i < STEPS.length - 1 && <div style={{ width: 24, height: 2, background: i < step ? '#21AFA9' : '#E5EAF0', margin: '0 8px' }} />}
+            </div>
+          ))}
+        </div>
+
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          className="register-card"
+          style={{ background: '#fff', borderRadius: 20, padding: 36, width: '100%', maxWidth: 520, boxShadow: '0 4px 24px rgba(21,37,54,0.08)', border: '1px solid #E5EAF0' }}
+        >
+          <h2 className="register-step-title" style={{ margin: '0 0 6px', fontSize: 20, fontWeight: 800, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>{STEPS[step]}</h2>
+          <p className="register-step-count" style={{ margin: '0 0 24px', fontSize: 13, color: '#718096' }}>Step {step + 1} of {STEPS.length}</p>
 
         {step === 0 && (
           <div className="register-step-fields" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -317,6 +347,7 @@ export default function RegisterPage() {
         Already have an account?{' '}
         <Link to="/login" style={{ color: '#176FA9', fontWeight: 600, textDecoration: 'none' }}>Sign in</Link>
       </p>
+      </div>
     </div>
   );
 }
