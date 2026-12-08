@@ -17,6 +17,7 @@ import AdminLayout from './components/layout/AdminLayout.jsx';
 // Auth
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
 
 // Member pages
 import DashboardPage from './features/dashboard/DashboardPage.jsx';
@@ -182,6 +183,7 @@ export default function App() {
           <Route element={<PublicRoute />}>
             <Route path="/login" element={<PageWrapper><LoginPage /></PageWrapper>} />
             <Route path="/register" element={<PageWrapper><RegisterPage /></PageWrapper>} />
+            <Route path="/forgot-password" element={<PageWrapper><ForgotPasswordPage /></PageWrapper>} />
           </Route>
 
           {/* Member routes */}

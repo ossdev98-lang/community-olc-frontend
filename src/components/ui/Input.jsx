@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useState, forwardRef } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-export default function Input({
+const Input = forwardRef(function Input({
   label, name, type = 'text', placeholder, value, onChange, onBlur,
   error, icon, required, disabled, hint, className = '',
-}) {
+}, ref) {
   const [showPwd, setShowPwd] = useState(false);
   const inputType = type === 'password' ? (showPwd ? 'text' : 'password') : type;
 
@@ -22,6 +22,7 @@ export default function Input({
           </div>
         )}
         <input
+          ref={ref}
           name={name}
           type={inputType}
           placeholder={placeholder}
@@ -51,4 +52,6 @@ export default function Input({
       {hint && !error && <p style={{ fontSize: 12, color: '#718096', margin: 0 }}>{hint}</p>}
     </div>
   );
-}
+});
+
+export default Input;

@@ -68,6 +68,34 @@ export default function RequirementCard({ requirement: req, compact = false, tra
     } catch {}
   };
 
+  const handleShare = async (e) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/requirements/${req.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: req.title, text: `Check out this requirement: ${req.title}`, url });
+        toast.success('Shared');
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied!');
+      return;
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast.success('Link copied!');
+    } catch {
+      toast.error('Could not copy link');
+    }
+  };
+
   const handleInquiry = (e) => {
     e.stopPropagation();
     if (isOwner) { toast.info('This is your own requirement'); return; }
@@ -215,7 +243,7 @@ export default function RequirementCard({ requirement: req, compact = false, tra
             {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); toast.success('Link copied!'); }}
+            onClick={handleShare}
             style={{ padding: '8px 12px', borderRadius: 10, background: '#F4F7FA', border: 'none', cursor: 'pointer', display: 'flex', color: '#718096' }}
           >
             <Share2 size={16} />

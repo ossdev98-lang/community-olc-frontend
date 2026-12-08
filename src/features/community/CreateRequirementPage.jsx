@@ -9,6 +9,7 @@ import Card from '../../components/ui/Card.jsx';
 import { toast } from 'sonner';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
 import Badge from '../../components/ui/Badge.jsx';
+import ImageLightbox from '../../components/ui/ImageLightbox.jsx';
 
 export default function CreateRequirementPage({ editMode = false }) {
   const navigate = useNavigate();
@@ -20,6 +21,10 @@ export default function CreateRequirementPage({ editMode = false }) {
   const categoryPickerRef = useRef(null);
   const [durationOpen, setDurationOpen] = useState(false);
   const durationPickerRef = useRef(null);
+  const titleRef = useRef(null);
+  const productNameRef = useRef(null);
+  const descriptionRef = useRef(null);
+  const quantityRef = useRef(null);
   const [images, setImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
@@ -30,6 +35,7 @@ export default function CreateRequirementPage({ editMode = false }) {
     expectedPrice: '', location: '', duration: 24,
   });
   const [errors, setErrors] = useState({});
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
     const urls = images.map(file => URL.createObjectURL(file));
@@ -96,14 +102,36 @@ export default function CreateRequirementPage({ editMode = false }) {
 
   const validate = () => {
     const e = {};
-    if (!form.title) e.title = 'Required';
-    if (!form.category) e.category = 'Required';
-    if (!form.productName) e.productName = 'Required';
-    if (!form.description) e.description = 'Required';
-    if (!form.quantity || form.quantity < 1) e.quantity = 'Min 1';
-    if (!form.duration) e.duration = 'Required';
+    let firstField = null;
+    const fail = (key, message, cond) => {
+      if (cond && firstField === null) firstField = key;
+      if (cond) e[key] = message;
+    };
+    fail('title', 'Required', !form.title);
+    fail('category', 'Required', !form.category);
+    fail('productName', 'Required', !form.productName);
+    fail('description', 'Required', !form.description);
+    fail('quantity', 'Min 1', !form.quantity || form.quantity < 1);
+    fail('duration', 'Required', !form.duration);
     setErrors(e);
-    return Object.keys(e).length === 0;
+    return { valid: Object.keys(e).length === 0, firstField };
+  };
+
+  const scrollToField = (field) => {
+    let target = null;
+    switch (field) {
+      case 'title': target = titleRef.current; break;
+      case 'productName': target = productNameRef.current; break;
+      case 'description': target = descriptionRef.current; break;
+      case 'quantity': target = quantityRef.current; break;
+      case 'category': target = categoryPickerRef.current?.querySelector('button'); break;
+      case 'duration': target = durationPickerRef.current?.querySelector('button'); break;
+      default: break;
+    }
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { target.focus({ preventScroll: true }); } catch {}
+    }
   };
 
   const handleImages = (e) => {
@@ -123,7 +151,11 @@ export default function CreateRequirementPage({ editMode = false }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    const { valid, firstField } = validate();
+    if (!valid) {
+      scrollToField(firstField);
+      return;
+    }
     setLoading(true);
     try {
       const res = editMode
@@ -184,6 +216,8 @@ export default function CreateRequirementPage({ editMode = false }) {
     );
   }
 
+  const allImages = [...existingImages.map(imageUrl), ...imagePreviews].filter(Boolean);
+
   return (
     <div className="create-requirement-page" style={{ maxWidth: 720 }}>
       <div className="create-requirement-heading" style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
@@ -200,7 +234,7 @@ export default function CreateRequirementPage({ editMode = false }) {
         <Card className="requirement-form-card">
           <h3 className="requirement-form-title" style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700, fontFamily: 'Manrope, sans-serif', color: '#152536' }}>Requirement Details</h3>
           <div className="requirement-form-fields" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Input label="Requirement Title" value={form.title} onChange={e => set('title', e.target.value)} error={errors.title} required placeholder="e.g. Need HP Pavilion 15 Display Panel FHD" />
+            <Input label="Requirement Title" ref={titleRef} value={form.title} onChange={e => set('title', e.target.value)} error={errors.title} required placeholder="e.g. Need HP Pavilion 15 Display Panel FHD" />
 
             <div>
               <label id="requirement-category-label" style={{ fontSize: 13, fontWeight: 600, color: '#152536', display: 'block', marginBottom: 8 }}>Category <span style={{ color: '#DC2626' }}>*</span></label>
@@ -240,13 +274,14 @@ export default function CreateRequirementPage({ editMode = false }) {
             </div>
 
             <div className="requirement-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              <Input label="Product Name" value={form.productName} onChange={e => set('productName', e.target.value)} error={errors.productName} required placeholder="e.g. HP Pavilion 15 Display" />
+              <Input label="Product Name" ref={productNameRef} value={form.productName} onChange={e => set('productName', e.target.value)} error={errors.productName} required placeholder="e.g. HP Pavilion 15 Display" />
               <Input label="Model Number" value={form.modelNumber} onChange={e => set('modelNumber', e.target.value)} placeholder="e.g. HP-PAV15-FHD" />
             </div>
 
             <div>
               <label style={{ fontSize: 13, fontWeight: 600, color: '#152536', display: 'block', marginBottom: 5 }}>Description <span style={{ color: '#DC2626' }}>*</span></label>
               <textarea
+                ref={descriptionRef}
                 value={form.description}
                 onChange={e => set('description', e.target.value)}
                 placeholder="Describe the product specifications, brand preferences, urgency, and any other details..."
@@ -265,7 +300,7 @@ export default function CreateRequirementPage({ editMode = false }) {
             <div className="requirement-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
               <div>
                 <label style={{ fontSize: 13, fontWeight: 600, color: '#152536', display: 'block', marginBottom: 5 }}>Quantity Required <span style={{ color: '#DC2626' }}>*</span></label>
-                <input type="number" min="1" value={form.quantity} onChange={e => set('quantity', parseInt(e.target.value) || 1)} className="input-field" />
+                <input ref={quantityRef} type="number" min="1" value={form.quantity} onChange={e => set('quantity', parseInt(e.target.value) || 1)} className="input-field" />
                 {errors.quantity && <p style={{ fontSize: 12, color: '#DC2626', margin: '4px 0 0' }}>{errors.quantity}</p>}
               </div>
               <div>
@@ -348,13 +383,13 @@ export default function CreateRequirementPage({ editMode = false }) {
           {existingImages.length > 0 && (
             <div className="requirement-existing-images" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               {existingImages.map((image, index) => (
-                <div key={image.id || image.image_path} style={{ position: 'relative', width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0' }}>
+                <div key={image.id || image.image_path} style={{ position: 'relative', width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0', cursor: 'zoom-in' }} onClick={() => setLightboxIndex(index)}>
                   <img src={imageUrl(image)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="Current requirement" />
                   <button
                     type="button"
                     aria-label={`Remove existing image ${index + 1}`}
                     title="Remove image"
-                    onClick={() => removeExistingImage(image)}
+                    onClick={(e) => { e.stopPropagation(); removeExistingImage(image); }}
                     style={{ position: 'absolute', top: 2, right: 2, background: '#DC2626', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 10 }}
                   >
                     <X size={10} />
@@ -366,9 +401,9 @@ export default function CreateRequirementPage({ editMode = false }) {
           {images.length > 0 && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
               {images.map((_, i) => (
-                <div key={i} style={{ position: 'relative', width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0' }}>
+                <div key={i} style={{ position: 'relative', width: 60, height: 60, borderRadius: 8, overflow: 'hidden', border: '1px solid #E5EAF0', cursor: 'zoom-in' }} onClick={() => setLightboxIndex(existingImages.length + i)}>
                   <img src={imagePreviews[i]} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
-                  <button onClick={() => setImages(images.filter((_, idx) => idx !== i))} style={{ position: 'absolute', top: 2, right: 2, background: '#DC2626', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 10 }}><X size={10} /></button>
+                  <button onClick={(e) => { e.stopPropagation(); setImages(images.filter((_, idx) => idx !== i)); }} style={{ position: 'absolute', top: 2, right: 2, background: '#DC2626', color: '#fff', border: 'none', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 10 }}><X size={10} /></button>
                 </div>
               ))}
             </div>
@@ -381,6 +416,15 @@ export default function CreateRequirementPage({ editMode = false }) {
           <Button type="submit" loading={loading} fullWidth icon={<CheckCircle size={15} />}>{editMode ? 'Save Changes' : 'Post Requirement'}</Button>
         </div>
       </form>
+
+      {lightboxIndex !== null && (
+        <ImageLightbox
+          images={allImages}
+          initialIndex={lightboxIndex}
+          altPrefix="Requirement image"
+          onClose={() => setLightboxIndex(null)}
+        />
+      )}
     </div>
   );
 }
