@@ -205,12 +205,17 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
   useEffect(() => { loadConv(); }, [convId]);
   useEffect(() => {
     socketService.joinConversation(convId);
-    const handleNewMessage = (event) => {
-      if (String(event.detail?.conversationId) === String(convId)) loadConv();
+    const refreshActiveConversation = (event, senderUserId) => {
+      if (String(event.detail?.conversationId) !== String(convId)) return;
+      loadConv();
+      if (senderUserId != null && String(senderUserId) !== String(userId)) {
+        inquiryService.markRead(convId)
+          .then(() => window.dispatchEvent(new Event('olc:inquiries:read')))
+          .catch((err) => console.error('Mark active conversation read failed', err));
+      }
     };
-    const handleNewQuotation = (event) => {
-      if (String(event.detail?.conversationId) === String(convId)) loadConv();
-    };
+    const handleNewMessage = (event) => refreshActiveConversation(event, event.detail?.message?.sender_user_id);
+    const handleNewQuotation = (event) => refreshActiveConversation(event, event.detail?.quotation?.sender_user_id);
     const handleContactShared = (event) => {
       if (String(event.detail?.conversationId) === String(convId)) loadConv();
     };
@@ -452,9 +457,11 @@ export default function InquiriesPage() {
     const refreshConversations = () => load(true);
     window.addEventListener('olc:socket:new_inquiry', refreshConversations);
     window.addEventListener('olc:socket:new_message', refreshConversations);
+    window.addEventListener('olc:inquiries:read', refreshConversations);
     return () => {
       window.removeEventListener('olc:socket:new_inquiry', refreshConversations);
       window.removeEventListener('olc:socket:new_message', refreshConversations);
+      window.removeEventListener('olc:inquiries:read', refreshConversations);
     };
   }, []);
 
