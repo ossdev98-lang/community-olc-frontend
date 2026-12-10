@@ -128,7 +128,7 @@ export default function App() {
     const isMobileApp = window.matchMedia('(max-width: 1023px)').matches
       || window.matchMedia('(display-mode: standalone)').matches;
     if (!isMobileApp || sessionStorage.getItem('olc-splash-shown') === 'true') return false;
-    sessionStorage.setItem('olc-splash-shown', 'true');
+    sessionStorage.setItem('olc- splash-shown', 'true');
     return true;
   });
 

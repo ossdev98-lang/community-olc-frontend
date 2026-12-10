@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Send, Paperclip, Phone, ArrowLeft, MessageSquare, CheckCheck, Check, AlertCircle, Package, X, LoaderCircle } from 'lucide-react';
-import { requirementService, inquiryService, shopService, authService, socketService } from '../../services/index.js';
+import { inquiryService, shopService, socketService } from '../../services/index.js';
 import { useAuthStore } from '../../store/authStore.js';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
@@ -389,6 +389,7 @@ export default function InquiriesPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const openingInquiryRef = useRef(null);
   const { user } = useAuthStore();
   const [conversations, setConversations] = useState([]);
   const [activeId, setActiveId] = useState(id && id !== 'new' ? id : null);
@@ -432,24 +433,34 @@ export default function InquiriesPage() {
 
   useEffect(() => {
     const reqId = searchParams.get('req');
-    if (!reqId) return;
-    (async () => {
-      try {
-        const rRes = await requirementService.get(reqId);
-        const rData = rRes.data?.data ?? rRes.data;
-        const reqItem = rData.requirement ?? rData;
-        if (!reqItem) return;
-        const existing = conversations.find(c => c.requirement?.id == reqId && c.interested_user_id == user.id);
-        if (existing) { setActiveId(existing.id); setShowChat(true); navigate(`/inquiries/${existing.id}`); return; }
-        const cRes = await inquiryService.create({ requirementId: reqItem.id });
-        const cData = cRes.data?.data ?? cRes.data;
-        const conv = cData.conversation ?? cData;
-        load(); setActiveId(conv.id); setShowChat(true); navigate(`/inquiries/${conv.id}`);
-      } catch (err) {
-        console.error('Create inquiry failed', err);
-      }
-    })();
-  }, [searchParams, conversations, user?.id]);
+    if (!reqId || !user?.id) return;
+    const requestKey = `${user.id}:${reqId}`;
+    const pendingRequest = openingInquiryRef.current;
+    const request = pendingRequest?.key === requestKey
+      ? pendingRequest.promise
+      : inquiryService.create({ requirementId: Number(reqId) });
+    if (pendingRequest?.key !== requestKey) {
+      openingInquiryRef.current = { key: requestKey, promise: request };
+    }
+    let cancelled = false;
+    request.then(async (cRes) => {
+      const cData = cRes.data?.data ?? cRes.data;
+      const conv = cData.conversation ?? cData;
+      if (!conv?.id) throw new Error('Inquiry response did not include a conversation');
+      if (cancelled) return;
+      await load(true);
+      if (cancelled) return;
+      setActiveId(conv.id);
+      setShowChat(true);
+      navigate(`/inquiries/${conv.id}`, { replace: true });
+    }).catch((err) => {
+      if (cancelled) return;
+      if (openingInquiryRef.current?.key === requestKey) openingInquiryRef.current = null;
+      toast.error(err.response?.data?.message || 'Failed to start private inquiry');
+      navigate('/inquiries', { replace: true });
+    });
+    return () => { cancelled = true; };
+  }, [searchParams, user?.id, navigate]);
 
   const filtered = conversations.filter(c => !search || (c.requirement?.title || '').toLowerCase().includes(search.toLowerCase()));
 

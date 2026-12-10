@@ -136,7 +136,7 @@ export default function CreateRequirementPage({ editMode = false }) {
 
   const handleImages = (e) => {
     const input = e.target;
-    const files = Array.from(input.files || []).filter((f) => f.type.startsWith('image/'));
+    const files = Array.from(input.files || []).filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
     const available = Math.max(0, 5 - existingImages.length - images.length);
     if (files.length > available) toast.error(`Only ${available} more image${available === 1 ? '' : 's'} can be added`);
     setImages(current => [...current, ...files.slice(0, available)]);
@@ -374,11 +374,11 @@ export default function CreateRequirementPage({ editMode = false }) {
             onDragOver={e => e.preventDefault()}
             onClick={(e) => { if (e.target.id !== 'req-image-input') document.getElementById('req-image-input')?.click(); }}
           >
-            <input id="req-image-input" type="file" accept="image/*" multiple onChange={handleImages} onClick={e => e.stopPropagation()} style={{ display: 'none' }} />
+            <input id="req-image-input" type="file" accept="image/*,.heic,.heif" multiple onChange={handleImages} onClick={e => e.stopPropagation()} style={{ display: 'none' }} />
             <Upload size={28} color="#A0AEC0" style={{ margin: '0 auto 12px' }} />
             <p style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 600, color: '#152536' }}>Drag & drop images here</p>
             <p style={{ margin: '0 0 12px', fontSize: 12, color: '#718096' }}>or click to browse files</p>
-            <span style={{ fontSize: 11, color: '#A0AEC0' }}>PNG, JPG up to 5MB each · Max {5 - images.length - existingImages.length} left</span>
+            <span style={{ fontSize: 11, color: '#A0AEC0' }}>PNG, JPG, HEIC up to 5MB each · Max {5 - images.length - existingImages.length} left</span>
           </div>
           {existingImages.length > 0 && (
             <div className="requirement-existing-images" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
