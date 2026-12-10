@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, MessageSquare, MessageCircle, Clock, Phone, CheckCircle, AlertCircle, Info, Check, CheckCheck, ArrowLeft } from 'lucide-react';
+import { Bell, BellRing, MessageSquare, MessageCircle, Clock, Phone, CheckCircle, AlertCircle, Info, Check, CheckCheck, ArrowLeft } from 'lucide-react';
 import { notificationService } from '../../services/index.js';
+import { disablePushNotifications, enablePushNotifications, isFirebasePushConfigured } from '../../services/firebaseMessaging.js';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import { formatTimeAgo } from '../../utils/index.js';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
+import { toast } from 'sonner';
 
 const ICON_MAP = {
   new_inquiry: { icon: MessageSquare, color: '#176FA9', bg: '#EAF3F9' },
@@ -27,6 +29,16 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [updatingPush, setUpdatingPush] = useState(false);
+  const [pushPermission, setPushPermission] = useState(() => (
+    window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator
+      ? Notification.permission
+      : 'unsupported'
+  ));
+  const [pushEnabled, setPushEnabled] = useState(() => (
+    Boolean(localStorage.getItem('olc_fcm_token'))
+    && localStorage.getItem('olc_push_disabled') !== 'true'
+  ));
 
   const load = async () => {
     setLoading(true);
@@ -41,6 +53,46 @@ export default function NotificationsPage() {
     }
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const refreshPushState = () => {
+      setPushPermission(
+        window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator
+          ? Notification.permission
+          : 'unsupported'
+      );
+      setPushEnabled(
+        Boolean(localStorage.getItem('olc_fcm_token'))
+        && localStorage.getItem('olc_push_disabled') !== 'true'
+      );
+    };
+    window.addEventListener('olc:push-status', refreshPushState);
+    return () => window.removeEventListener('olc:push-status', refreshPushState);
+  }, []);
+
+  const togglePushNotifications = async () => {
+    setUpdatingPush(true);
+    try {
+      if (pushEnabled) {
+        await disablePushNotifications();
+        setPushEnabled(false);
+        toast.success('Push notifications disabled on this device');
+      } else {
+        await enablePushNotifications({ requestPermission: true });
+        setPushPermission(Notification.permission);
+        setPushEnabled(true);
+        toast.success('Push notifications enabled on this device');
+      }
+    } catch (err) {
+      setPushPermission(
+        window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator
+          ? Notification.permission
+          : 'unsupported'
+      );
+      toast.error(err.message || 'Could not update push notification settings');
+    } finally {
+      setUpdatingPush(false);
+    }
+  };
 
   const unreadCount = notifications.filter(n => !n.is_read).length;
 
@@ -92,6 +144,37 @@ export default function NotificationsPage() {
             Mark all read
           </Button>
         )}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', padding: 16, marginBottom: 20, border: '1px solid #E5EAF0', borderRadius: 14, background: '#fff' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          <span style={{ display: 'flex', width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 11, background: '#EAF3F9', color: '#176FA9', flexShrink: 0 }}>
+            <BellRing size={18} />
+          </span>
+          <div>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#152536' }}>Push notifications</p>
+            <p style={{ margin: '3px 0 0', fontSize: 12, color: '#718096' }}>
+              {!isFirebasePushConfigured
+                ? 'Firebase setup is required to enable push notifications.'
+                : pushPermission === 'unsupported'
+                  ? 'This browser does not support push notifications.'
+                  : pushPermission === 'denied'
+                    ? 'Notifications are blocked. Allow them in your browser settings.'
+                    : pushEnabled
+                      ? 'Enabled on this device for web and PWA alerts.'
+                      : 'Get alerts when you are away from the app.'}
+            </p>
+          </div>
+        </div>
+        <Button
+          variant={pushEnabled ? 'ghost' : 'secondary'}
+          size="sm"
+          loading={updatingPush}
+          disabled={!pushEnabled && (!isFirebasePushConfigured || pushPermission === 'unsupported' || pushPermission === 'denied')}
+          onClick={togglePushNotifications}
+        >
+          {pushEnabled ? 'Disable push' : 'Enable push'}
+        </Button>
       </div>
 
       <div className="notifications-filters no-scrollbar" style={{ display: 'flex', gap: 4, marginBottom: 20, background: '#F4F7FA', borderRadius: 12, padding: 4 }}>

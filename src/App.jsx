@@ -9,6 +9,7 @@ import NetworkStatus from './components/feedback/NetworkStatus.jsx';
 import PwaInstallPrompt from './components/feedback/PwaInstallPrompt.jsx';
 import GlobalLoadingBar from './components/feedback/GlobalLoadingBar.jsx';
 import { socketService } from './services/index.js';
+import { enablePushNotifications, isFirebasePushConfigured, listenForForegroundPush } from './services/firebaseMessaging.js';
 
 // Layouts
 import AppLayout from './components/layout/AppLayout.jsx';
@@ -115,6 +116,52 @@ function AdminRoute() {
   return <Outlet />;
 }
 
+function PushNotificationBridge() {
+  const userId = useAuthStore((state) => state.user?.id);
+
+  useEffect(() => {
+    if (!userId || !isFirebasePushConfigured || !window.isSecureContext || !('Notification' in window) || !('serviceWorker' in navigator)) return undefined;
+    let active = true;
+    let unsubscribe = () => {};
+
+    listenForForegroundPush((payload) => {
+      if (!active) return;
+      const data = payload.data || {};
+      const title = data.title || payload.notification?.title || 'Ozone Community';
+      const body = data.body || payload.notification?.body || '';
+      const url = data.url || '/notifications';
+
+      navigator.serviceWorker.ready.then((registration) => registration.showNotification(title, {
+        body,
+        icon: '/pwa-192x192.png',
+        badge: '/pwa-96x96.png',
+        data: { url },
+      })).catch((err) => {
+        console.error('Failed to show foreground push notification:', err);
+      });
+      window.dispatchEvent(new CustomEvent('olc:push-notification', { detail: data }));
+    }).then((stopListening) => {
+      if (active) unsubscribe = stopListening;
+      else stopListening();
+    }).catch((err) => {
+      console.error('Failed to initialize foreground push notifications:', err);
+    });
+
+    if (Notification.permission === 'granted' && localStorage.getItem('olc_push_disabled') !== 'true') {
+      enablePushNotifications().catch((err) => {
+        console.error('Failed to sync Firebase push subscription:', err);
+      });
+    }
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [userId]);
+
+  return null;
+}
+
 // Public only route (redirect if logged in)
 function PublicRoute() {
   const { isAuthenticated, isAdmin } = useAuthStore();
@@ -170,6 +217,7 @@ export default function App() {
         <GlobalLoadingBar />
         <ScrollToTop />
         <NetworkStatus />
+        <PushNotificationBridge />
         <Toaster
           position="top-right"
           toastOptions={{

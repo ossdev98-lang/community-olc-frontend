@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore.js';
 import { notificationService } from '../../services/index.js';
+import { detachPushNotifications } from '../../services/firebaseMessaging.js';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 
@@ -41,7 +42,11 @@ export default function MobileProfileMenuPage() {
     }).catch(() => setUnread(0));
   }, []);
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const handleLogout = async () => {
+    try { await detachPushNotifications(); } catch (err) { console.error('Failed to detach push subscription on logout:', err); }
+    logout();
+    navigate('/login');
+  };
   const appInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
   return (

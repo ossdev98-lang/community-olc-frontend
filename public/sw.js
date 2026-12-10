@@ -47,6 +47,47 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
+self.addEventListener('push', (e) => {
+  let payload = {};
+  try {
+    payload = e.data ? e.data.json() : {};
+  } catch {
+    payload = { body: e.data?.text() || '' };
+  }
+
+  const data = payload.data || payload;
+  const notification = payload.notification || {};
+  const title = data.title || notification.title || 'Ozone Community';
+  const body = data.body || notification.body || '';
+  const requestedUrl = data.url || notification.data?.url || '/notifications';
+  const targetUrl = new URL(requestedUrl, self.location.origin);
+  const url = targetUrl.origin === self.location.origin ? targetUrl.pathname + targetUrl.search : '/notifications';
+
+  e.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-96x96.png',
+    tag: data.notificationId ? `olc-${data.notificationId}` : undefined,
+    data: { url },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const requestedUrl = e.notification.data?.url || '/notifications';
+  const targetUrl = new URL(requestedUrl, self.location.origin);
+  if (targetUrl.origin !== self.location.origin) targetUrl.href = new URL('/notifications', self.location.origin).href;
+
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
+    const client = clients.find((item) => new URL(item.url).origin === self.location.origin);
+    if (client) {
+      await client.navigate(targetUrl.href);
+      return client.focus();
+    }
+    return self.clients.openWindow(targetUrl.href);
+  }));
+});
+
 // Listen for skip waiting message
 self.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'SKIP_WAITING') {

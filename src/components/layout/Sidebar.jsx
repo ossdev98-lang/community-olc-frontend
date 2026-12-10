@@ -11,6 +11,7 @@ import Avatar from '../ui/Avatar.jsx';
 import { useAuthStore } from '../../store/authStore.js';
 import { useUIStore } from '../../store/uiStore.js';
 import { notificationService } from '../../services/index.js';
+import { detachPushNotifications } from '../../services/firebaseMessaging.js';
 
 const NAV = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard' },
@@ -67,7 +68,11 @@ function SidebarContent({ collapsed, onToggle, onClose, isMobile, unread }) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const handleLogout = async () => {
+    try { await detachPushNotifications(); } catch (err) { console.error('Failed to detach push subscription on logout:', err); }
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

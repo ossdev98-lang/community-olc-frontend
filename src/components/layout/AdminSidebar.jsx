@@ -6,6 +6,7 @@ import OLCLogo from '../ui/Logo.jsx';
 import { useAuthStore } from '../../store/authStore.js';
 import { useUIStore } from '../../store/uiStore.js';
 import { adminService } from '../../services/index.js';
+import { detachPushNotifications } from '../../services/firebaseMessaging.js';
 
 const NAV = [
   { label: 'Dashboard', icon: LayoutDashboard, to: '/admin' },
@@ -51,7 +52,11 @@ function NavItem({ item, collapsed, pendingCount }) {
 function SidebarContent({ collapsed, onToggle, onClose, isMobile, pendingCount }) {
   const { logout } = useAuthStore();
   const navigate = useNavigate();
-  const handleLogout = () => { logout(); navigate('/login'); };
+  const handleLogout = async () => {
+    try { await detachPushNotifications(); } catch (err) { console.error('Failed to detach push subscription on logout:', err); }
+    logout();
+    navigate('/login');
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
