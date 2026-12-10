@@ -1,4 +1,4 @@
-const CACHE_NAME = 'olc-cache-v1';
+const CACHE_NAME = 'olc-cache-v2';
 const STATIC_ASSETS = ['/', '/index.html', '/manifest.json'];
 
 // Install: cache static assets
@@ -66,7 +66,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(self.registration.showNotification(title, {
     body,
     icon: '/pwa-192x192.png',
-    badge: '/pwa-96x96.png',
+    badge: '/notification-badge.png',
     tag: data.notificationId ? `olc-${data.notificationId}` : undefined,
     data: { url },
   }));
