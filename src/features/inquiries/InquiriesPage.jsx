@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Send, Paperclip, Phone, ArrowLeft, MessageSquare, CheckCheck, Check, AlertCircle, Package, X, LoaderCircle } from 'lucide-react';
-import { inquiryService, shopService, socketService } from '../../services/index.js';
+import { inquiryService, shopService, socketService, uploadService } from '../../services/index.js';
 import { useAuthStore } from '../../store/authStore.js';
 import LoadingState from '../../components/feedback/LoadingState.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
@@ -95,11 +95,23 @@ function useParticipantDetails(user, shopId) {
 
 function MessageBubble({ msg, isOwn, userName }) {
   const isQuotation = String(msg.message_type || msg.messageType || '').toUpperCase() === 'QUOTATION';
+  const attachmentPath = msg.attachment_path || msg.attachmentPath;
+  const attachmentUrl = attachmentPath
+    ? (/^https?:\/\//i.test(attachmentPath)
+      ? attachmentPath
+      : uploadService.serve('chat', attachmentPath.replace(/\\/g, '/').split('/').pop()))
+    : null;
+  const isImage = String(msg.message_type || msg.messageType || '').toUpperCase() === 'IMAGE';
   return (
     <div style={{ display: 'flex', justifyContent: isOwn ? 'flex-end' : 'flex-start', marginBottom: 10 }}>
       <div style={{ maxWidth: '78%' }}>
         {isQuotation ? <QuotationCard q={msg.quotation ?? {}} /> : (
           <div style={{ padding: '10px 14px', borderRadius: isOwn ? '16px 16px 4px 16px' : '16px 16px 16px 4px', background: isOwn ? 'linear-gradient(135deg,#176FA9,#21AFA9)' : '#F4F7FA', color: isOwn ? '#fff' : '#152536', fontSize: 14, lineHeight: 1.5, wordBreak: 'break-word' }}>
+            {isImage && attachmentUrl && (
+              <a href={attachmentUrl} target="_blank" rel="noreferrer" style={{ display: 'block', marginBottom: msg.message_text ? 8 : 0 }}>
+                <img src={attachmentUrl} alt="Chat attachment" style={{ display: 'block', maxWidth: 'min(260px, 100%)', maxHeight: 320, borderRadius: 8, objectFit: 'contain' }} />
+              </a>
+            )}
             {msg.message_text}
             {!isOwn && <span style={{ display: 'block', fontSize: 10, color: '#A0AEC0', marginTop: 4 }}>{userName}</span>}
           </div>
@@ -140,6 +152,7 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
   const [showQForm, setShowQForm] = useState(false);
   const [quotation, setQuotation] = useState({ productName: '', modelNumber: '', quantityAvailable: '', pricePerUnit: '', condition: 'New', warranty: '', message: '' });
   const messagesEndRef = useRef(null);
+  const attachmentInputRef = useRef(null);
   const typingTimeoutRef = useRef(null);
   const sendingMessageRef = useRef(false);
   const sharingContactRef = useRef(false);
@@ -227,19 +240,19 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
       messagesEndRef.current?.scrollIntoView({ block: 'end', behavior: 'auto' });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [conv]);
+  }, [conv, contactShares]);
 
   const req = conv?.requirement;
   const senderName = otherShop.ownerName;
 
-  const sendMessage = async () => {
-    if (!message.trim() || !conv || sendingMessageRef.current) return;
+  const sendMessage = async (attachment = null) => {
+    if ((!message.trim() && !attachment) || !conv || sendingMessageRef.current) return;
     sendingMessageRef.current = true;
     setSendingMessage(true);
     socketService.stopTyping(convId, userId);
     window.clearTimeout(typingTimeoutRef.current);
     try {
-      await inquiryService.messages.send(convId, null, message.trim(), 'TEXT');
+      await inquiryService.messages.send(convId, attachment, message.trim(), attachment ? 'IMAGE' : 'TEXT');
       setMessage('');
       loadConv();
     } catch (err) {
@@ -248,6 +261,17 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
       sendingMessageRef.current = false;
       setSendingMessage(false);
     }
+  };
+
+  const handleAttachmentChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/') && !/\.(heic|heif)$/i.test(file.name)) {
+      toast.error('Choose an image to send');
+      return;
+    }
+    sendMessage(file);
   };
 
   const shareContact = async () => {
@@ -301,6 +325,15 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
 
   if (!conv) return <LoadingState label="Loading conversation…" variant="chat" minHeight="100%" />;
 
+  const timeline = [
+    ...conv.messages.map(item => ({ type: 'message', item })),
+    ...contactShares.map(item => ({ type: 'contact', item })),
+  ].sort((a, b) => {
+    const timeA = new Date(a.item.created_at || a.item.createdAt || 0).getTime();
+    const timeB = new Date(b.item.created_at || b.item.createdAt || 0).getTime();
+    return timeA - timeB;
+  });
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: isMobile ? '100%' : '100%', minHeight: 0, overflow: 'hidden', background: '#fff' }}>
       <div className="chat-header" style={{ padding: '12px 16px', borderBottom: '1px solid #E5EAF0', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
@@ -328,8 +361,11 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
       )}
 
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehaviorY: 'contain', WebkitOverflowScrolling: 'touch', padding: '16px' }} className="chat-messages no-scrollbar">
-        {conv.messages.map(msg => <MessageBubble key={msg.id} msg={msg} isOwn={msg.sender_user_id == userId} userName={senderName} />)}
-        {contactShares.map(share => {
+        {timeline.map(({ type, item }) => {
+          if (type === 'message') {
+            return <MessageBubble key={`message-${item.id}`} msg={item} isOwn={item.sender_user_id == userId} userName={senderName} />;
+          }
+          const share = item;
           const ownShare = share.shared_by_user_id == userId;
           return (
             <div key={`contact-${share.id}`} style={{ display: 'flex', justifyContent: ownShare ? 'flex-end' : 'flex-start', marginBottom: 12 }}>
@@ -365,7 +401,8 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
 
       <div className="chat-composer" style={{ padding: '10px 12px', borderTop: '1px solid #E5EAF0', display: 'flex', gap: 8, alignItems: 'flex-end', flexShrink: 0, background: '#fff' }}>
         <button onClick={() => setShowQForm(!showQForm)} style={{ padding: 9, borderRadius: 10, background: '#F4F7FA', border: 'none', cursor: 'pointer', display: 'flex', color: '#718096', flexShrink: 0 }} title="Send Quotation"><Package size={18} /></button>
-        <button style={{ padding: 9, borderRadius: 10, background: '#F4F7FA', border: 'none', cursor: 'pointer', display: 'flex', color: '#718096', flexShrink: 0 }}><Paperclip size={18} /></button>
+        <input ref={attachmentInputRef} type="file" accept="image/*,.heic,.heif" onChange={handleAttachmentChange} hidden />
+        <button type="button" onClick={() => attachmentInputRef.current?.click()} disabled={sendingMessage} aria-label="Attach an image" title="Attach an image" style={{ padding: 9, borderRadius: 10, background: '#F4F7FA', border: 'none', cursor: sendingMessage ? 'wait' : 'pointer', display: 'flex', color: '#718096', flexShrink: 0, opacity: sendingMessage ? 0.6 : 1 }}><Paperclip size={18} /></button>
         <input value={message} disabled={sendingMessage} onChange={e => {
           setMessage(e.target.value);
           if (e.target.value.trim()) {
@@ -377,7 +414,7 @@ function ChatView({ convId, onBack, isMobile, userId, userName }) {
             window.clearTimeout(typingTimeoutRef.current);
           }
         }} onKeyDown={e => e.key === 'Enter' && !e.shiftKey && (e.preventDefault(), sendMessage())} placeholder="Type a message..." className="input-field" style={{ flex: 1, fontSize: 14 }} />
-        <button onClick={sendMessage} disabled={!message.trim() || sendingMessage} aria-label={sendingMessage ? 'Sending message' : 'Send message'} style={{ padding: 9, borderRadius: 10, border: 'none', cursor: message.trim() && !sendingMessage ? 'pointer' : 'not-allowed', background: message.trim() && !sendingMessage ? 'linear-gradient(135deg,#176FA9,#21AFA9)' : '#E5EAF0', color: message.trim() && !sendingMessage ? '#fff' : '#A0AEC0', display: 'flex', flexShrink: 0 }}>
+        <button onClick={() => sendMessage()} disabled={!message.trim() || sendingMessage} aria-label={sendingMessage ? 'Sending message' : 'Send message'} style={{ padding: 9, borderRadius: 10, border: 'none', cursor: message.trim() && !sendingMessage ? 'pointer' : 'not-allowed', background: message.trim() && !sendingMessage ? 'linear-gradient(135deg,#176FA9,#21AFA9)' : '#E5EAF0', color: message.trim() && !sendingMessage ? '#fff' : '#A0AEC0', display: 'flex', flexShrink: 0 }}>
           {sendingMessage ? <LoaderCircle size={18} style={{ animation: 'olc-spin 0.8s linear infinite' }} /> : <Send size={18} />}
         </button>
       </div>
